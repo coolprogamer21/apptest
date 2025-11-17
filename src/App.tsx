@@ -4,6 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
+import { NotificationPrompt } from "./components/NotificationPrompt";
+import { OfflineIndicator } from "./components/OfflineIndicator";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -18,7 +21,6 @@ import EditEvent from "./pages/admin/EditEvent";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
-import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +67,8 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <NotificationPrompt />
+          <OfflineIndicator />
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
