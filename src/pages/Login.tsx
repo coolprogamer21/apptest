@@ -1,105 +1,129 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Church } from "lucide-react";
-import { ROUTES } from "@/lib/routes";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useAuth } from "@/contexts/AuthContext";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
-import { ErrorMessage } from "@/components/ErrorMessage";
+import { toast } from "sonner";
+import { ROUTES } from "@/lib/routes";
+
+const loginSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+const signupSchema = z.object({
+  fullName: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+type SignupFormValues = z.infer<typeof signupSchema>;
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { signIn, signUp, user, loading: authLoading } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    
-    // Validation
-    if (!email || !password) {
-      setError("Please enter both email and password");
-      return;
-    }
+  const loginForm = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
+  });
 
-    setLoading(true);
-    
-    // TODO: Implement actual authentication logic with Supabase
-    // For now, just simulate login
-    setTimeout(() => {
-      setLoading(false);
-      navigate(ROUTES.HOME);
-    }, 1000);
+  const signupForm = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "" },
+  });
+
+  useEffect(() => {
+    if (user && !authLoading) navigate(ROUTES.HOME);
+  }, [user, authLoading, navigate]);
+
+  const onLogin = async (data: LoginFormValues) => {
+    setIsLoading(true);
+    const { error } = await signIn(data.email, data.password);
+    if (error) toast.error(error.message === "Invalid login credentials" ? "Invalid email or password" : error.message);
+    setIsLoading(false);
   };
 
+  const onSignup = async (data: SignupFormValues) => {
+    setIsLoading(true);
+    const { error } = await signUp(data.email, data.password, data.fullName);
+    if (error) {
+      toast.error(error.message.includes("already registered") ? "Email already registered" : error.message);
+    } else {
+      toast.success("Account created! Check your email to verify.");
+      signupForm.reset();
+    }
+    setIsLoading(false);
+  };
+
+  if (authLoading) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner size="lg" /></div>;
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-accent/20 px-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-4 text-center">
-          <div className="flex justify-center">
-            <div className="h-16 w-16 rounded-full bg-primary flex items-center justify-center">
-              <Church className="h-10 w-10 text-primary-foreground" />
-            </div>
-          </div>
-          <div>
-            <CardTitle className="text-2xl">Welcome Back</CardTitle>
-            <CardDescription className="text-base mt-2">
-              Sign in to access your church community
-            </CardDescription>
-          </div>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4">
+      <Card className="w-full max-w-md animate-fade-in">
+        <CardHeader className="text-center">
+          <CardTitle className="text-3xl font-bold">Williamsport AG</CardTitle>
+          <CardDescription>Church congregation management</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && <ErrorMessage message={error} />}
-            
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="your.email@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-                className="h-11"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                className="h-11"
-              />
-            </div>
-
-            <Button 
-              type="submit" 
-              className="w-full h-11 text-base font-semibold"
-              disabled={loading}
-            >
-              {loading ? <LoadingSpinner size="sm" className="text-primary-foreground" /> : "Sign In"}
-            </Button>
-
-            <div className="text-center">
-              <Button 
-                variant="link" 
-                className="text-sm text-muted-foreground hover:text-primary"
-                type="button"
-              >
-                Forgot Password?
-              </Button>
-            </div>
-          </form>
+          <Tabs defaultValue="login">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="login">Sign In</TabsTrigger>
+              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
+            <TabsContent value="login">
+              <Form {...loginForm}>
+                <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                  <FormField control={loginForm.control} name="email" render={({ field }) => (
+                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={loginForm.control} name="password" render={({ field }) => (
+                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? <LoadingSpinner size="sm" /> : "Sign In"}</Button>
+                </form>
+              </Form>
+            </TabsContent>
+            <TabsContent value="signup">
+              <Form {...signupForm}>
+                <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-4">
+                  <FormField control={signupForm.control} name="fullName" render={({ field }) => (
+                    <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={signupForm.control} name="email" render={({ field }) => (
+                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={signupForm.control} name="password" render={({ field }) => (
+                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <FormField control={signupForm.control} name="confirmPassword" render={({ field }) => (
+                    <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                  )} />
+                  <Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? <LoadingSpinner size="sm" /> : "Create Account"}</Button>
+                </form>
+              </Form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
     </div>
