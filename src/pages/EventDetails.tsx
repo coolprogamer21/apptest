@@ -4,30 +4,42 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Calendar, Clock, MapPin, Users, Edit } from "lucide-react";
-import { format } from "date-fns";
+import { format, parse } from "date-fns";
 import { getEventEditRoute } from "@/lib/routes";
-
-// Mock event data - will be replaced with real data later
-const mockEvent = {
-  id: "1",
-  title: "Sunday Service",
-  date: new Date(2024, 2, 24),
-  time: "10:00 AM - 12:00 PM",
-  location: "Main Sanctuary",
-  category: "Worship",
-  description: "Join us for our weekly worship service featuring inspiring messages, uplifting music, and a time of fellowship with our church community. All are welcome to attend and experience the joy of worship together.",
-  attendeeCount: 150
-};
+import { useEvents } from "@/hooks/useEvents";
+import { useRole } from "@/hooks/useRole";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { useEffect, useState } from "react";
+import type { Event } from "@/hooks/useEvents";
 
 export default function EventDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { getEventById, loading } = useEvents();
+  const { isPastor } = useRole();
+  const [event, setEvent] = useState<Event | null>(null);
 
-  // TODO: Replace with actual admin role check
-  const isAdmin = false;
+  useEffect(() => {
+    const fetchEvent = async () => {
+      if (id) {
+        const result = await getEventById(id);
+        if (result && 'data' in result && result.data) {
+          setEvent(result.data);
+        }
+      }
+    };
+    fetchEvent();
+  }, [id, getEventById]);
 
-  // TODO: Fetch actual event data based on id
-  const event = mockEvent;
+  if (loading || !event) {
+    return (
+      <Layout showBottomNav={false}>
+        <div className="min-h-screen flex items-center justify-center">
+          <LoadingSpinner size="lg" />
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout showBottomNav={false}>
@@ -51,7 +63,7 @@ export default function EventDetails() {
                 <Badge variant="secondary" className="text-base px-3 py-1">
                   {event.category}
                 </Badge>
-                {isAdmin && (
+                {isPastor && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -72,7 +84,7 @@ export default function EventDetails() {
                 <div>
                   <div className="font-medium">Date</div>
                   <div className="text-muted-foreground">
-                    {format(event.date, "EEEE, MMMM d, yyyy")}
+                    {format(new Date(event.date), "EEEE, MMMM d, yyyy")}
                   </div>
                 </div>
               </div>
@@ -81,7 +93,9 @@ export default function EventDetails() {
                 <Clock className="h-5 w-5 text-primary mt-0.5" />
                 <div>
                   <div className="font-medium">Time</div>
-                  <div className="text-muted-foreground">{event.time}</div>
+                  <div className="text-muted-foreground">
+                    {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")}
+                  </div>
                 </div>
               </div>
 
@@ -93,15 +107,17 @@ export default function EventDetails() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Users className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <div className="font-medium">Expected Attendance</div>
-                  <div className="text-muted-foreground">
-                    {event.attendeeCount} people
+              {event.attendee_count && (
+                <div className="flex items-start gap-3">
+                  <Users className="h-5 w-5 text-primary mt-0.5" />
+                  <div>
+                    <div className="font-medium">Expected Attendance</div>
+                    <div className="text-muted-foreground">
+                      {event.attendee_count} people
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className="pt-4 border-t">

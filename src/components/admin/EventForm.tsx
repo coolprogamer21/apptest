@@ -48,6 +48,7 @@ interface EventFormProps {
   onSubmit: (data: EventFormValues) => void;
   onCancel: () => void;
   submitLabel?: string;
+  isSubmitting?: boolean;
 }
 
 export function EventForm({
@@ -55,6 +56,7 @@ export function EventForm({
   onSubmit,
   onCancel,
   submitLabel = "Save Event",
+  isSubmitting = false,
 }: EventFormProps) {
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
@@ -217,10 +219,12 @@ export function EventForm({
         />
 
         <div className="flex gap-4 justify-end">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="submit">{submitLabel}</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : submitLabel}
+          </Button>
         </div>
       </form>
     </Form>

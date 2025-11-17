@@ -21,6 +21,7 @@ import EditEvent from "./pages/admin/EditEvent";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -33,13 +34,48 @@ const App = () => (
           <Sonner />
           <PWAInstallPrompt />
           <Routes>
-          <Route path={ROUTES.HOME} element={<Dashboard />} />
-          <Route path={ROUTES.LOGIN} element={<Login />} />
-          <Route path={ROUTES.CALENDAR} element={<Calendar />} />
-          <Route path={ROUTES.EVENT_DETAILS} element={<EventDetails />} />
-          <Route path={ROUTES.PROFILE} element={<Profile />} />
-          <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
-          <Route path="/install" element={<Install />} />
+            <Route path={ROUTES.LOGIN} element={<Login />} />
+            <Route path="/install" element={<Install />} />
+            <Route 
+              path={ROUTES.HOME} 
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.CALENDAR} 
+              element={
+                <ProtectedRoute>
+                  <Calendar />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.EVENT_DETAILS} 
+              element={
+                <ProtectedRoute>
+                  <EventDetails />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.PROFILE} 
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.NOTIFICATIONS} 
+              element={
+                <ProtectedRoute>
+                  <Notifications />
+                </ProtectedRoute>
+              } 
+            />
             <Route 
               path={ROUTES.ADMIN_EVENTS} 
               element={
