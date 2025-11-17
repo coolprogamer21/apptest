@@ -7,11 +7,8 @@ import {
   NotificationPermission
 } from '@/lib/notifications';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
 
 export const usePushNotifications = () => {
-  const { user } = useAuth();
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -60,11 +57,6 @@ export const usePushNotifications = () => {
   };
 
   const subscribe = async () => {
-    if (!user) {
-      toast.error('You must be logged in to enable notifications');
-      return false;
-    }
-
     if (permission !== 'granted') {
       const granted = await requestPermission();
       if (!granted) return false;
@@ -73,26 +65,9 @@ export const usePushNotifications = () => {
     setLoading(true);
     try {
       const subscription = await subscribeToPushNotifications();
+      setIsSubscribed(!!subscription);
       
       if (subscription) {
-        // Save subscription to database
-        const subscriptionJSON = subscription.toJSON();
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .upsert([{
-            user_id: user.id,
-            subscription: JSON.parse(JSON.stringify(subscriptionJSON)) as any,
-          }], {
-            onConflict: 'user_id,subscription'
-          });
-
-        if (error) {
-          console.error('Failed to save subscription:', error);
-          toast.error('Failed to save notification settings');
-          return false;
-        }
-
-        setIsSubscribed(true);
         toast.success('Push notifications enabled');
         return true;
       }
@@ -107,27 +82,12 @@ export const usePushNotifications = () => {
   };
 
   const unsubscribe = async () => {
-    if (!user) return false;
-
     setLoading(true);
     try {
       const success = await unsubscribeFromPushNotifications();
+      setIsSubscribed(!success);
       
       if (success) {
-        // Remove subscription from database
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
-        
-        if (subscription) {
-          const subscriptionJSON = subscription.toJSON();
-          await supabase
-            .from('push_subscriptions')
-            .delete()
-            .eq('user_id', user.id)
-            .eq('subscription', JSON.parse(JSON.stringify(subscriptionJSON)) as any);
-        }
-
-        setIsSubscribed(false);
         toast.success('Push notifications disabled');
         return true;
       }

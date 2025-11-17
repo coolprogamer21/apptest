@@ -182,7 +182,9 @@ export async function registerBackgroundSync(tag: string): Promise<void> {
 // Helper functions
 
 function getVapidPublicKey(): string {
-  return import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
+  // Replace this with your actual VAPID public key
+  // Generate at: https://vapidkeys.com/ or run: npx web-push generate-vapid-keys
+  return 'BMxJz4K9YxHJBjLdHx8QVCgfLPXkP8wB7kR9gF2HhT8v3Nz5Xp2Mq7Lj4Wp8Vh6Dk9Rf3Sg2Yc1Wf4Xe5Bn7Kg8';
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
