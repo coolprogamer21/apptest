@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -26,9 +27,10 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <PWAInstallPrompt />
       <BrowserRouter>
-        <Routes>
+        <AuthProvider>
+          <PWAInstallPrompt />
+          <Routes>
           <Route path={ROUTES.HOME} element={<Dashboard />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.CALENDAR} element={<Calendar />} />
@@ -36,33 +38,34 @@ const App = () => (
           <Route path={ROUTES.PROFILE} element={<Profile />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
           <Route path="/install" element={<Install />} />
-          <Route 
-            path={ROUTES.ADMIN_EVENTS} 
-            element={
-              <AdminRoute isAdmin={false}>
-                <AdminEvents />
-              </AdminRoute>
-            } 
-          />
-          <Route 
-            path={ROUTES.ADMIN_EVENT_NEW} 
-            element={
-              <AdminRoute isAdmin={false}>
-                <AddEvent />
-              </AdminRoute>
-            } 
-          />
-          <Route 
-            path={ROUTES.ADMIN_EVENT_EDIT} 
-            element={
-              <AdminRoute isAdmin={false}>
-                <EditEvent />
-              </AdminRoute>
-            } 
-          />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route 
+              path={ROUTES.ADMIN_EVENTS} 
+              element={
+                <AdminRoute>
+                  <AdminEvents />
+                </AdminRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.ADMIN_EVENT_NEW} 
+              element={
+                <AdminRoute>
+                  <AddEvent />
+                </AdminRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.ADMIN_EVENT_EDIT} 
+              element={
+                <AdminRoute>
+                  <EditEvent />
+                </AdminRoute>
+              } 
+            />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

@@ -51,10 +51,9 @@ export default function Profile() {
     toast.success("Notification preferences updated!");
   };
 
-  const handleLogout = () => {
-    // TODO: Implement actual logout
-    toast.success("Logged out successfully");
-    navigate(ROUTES.LOGIN);
+  const handleLogout = async () => {
+    const { signOut } = await import("@/contexts/AuthContext");
+    await signOut();
   };
 
   return (
