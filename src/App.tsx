@@ -5,6 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Calendar from "./pages/Calendar";
+import EventDetails from "./pages/EventDetails";
+import Profile from "./pages/Profile";
+import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 
@@ -17,8 +22,12 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path={ROUTES.HOME} element={<Index />} />
+          <Route path={ROUTES.HOME} element={<Dashboard />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
+          <Route path={ROUTES.CALENDAR} element={<Calendar />} />
+          <Route path={ROUTES.EVENT_DETAILS} element={<EventDetails />} />
+          <Route path={ROUTES.PROFILE} element={<Profile />} />
+          <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
