@@ -1,7 +1,6 @@
 {
-  "name": "Williamsport AG",
+  "name": "Williamsport assembly of God",
   "short_name": "WLMSPT AG",
-  "description": "Church congregation management and event communication",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
