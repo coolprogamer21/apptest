@@ -4,26 +4,14 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { getEventRoute } from "@/lib/routes";
+import { Event } from "@/hooks/useEvents";
 
 interface EventCardProps {
-  id: string;
-  title: string;
-  date: Date;
-  time: string;
-  location: string;
-  category: string;
-  description?: string;
+  event: Event;
 }
 
-export const EventCard = ({ 
-  id, 
-  title, 
-  date, 
-  time, 
-  location, 
-  category,
-  description 
-}: EventCardProps) => {
+export const EventCard = ({ event }: EventCardProps) => {
+  const { id, title, date, time, location, category, description } = event;
   const navigate = useNavigate();
 
   return (
@@ -40,7 +28,7 @@ export const EventCard = ({
       <CardContent className="space-y-2">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Calendar className="h-4 w-4" />
-          <span>{format(date, "EEEE, MMMM d, yyyy")}</span>
+          <span>{format(new Date(date), "EEEE, MMMM d, yyyy")}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="h-4 w-4" />

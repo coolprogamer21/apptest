@@ -2,22 +2,15 @@ import { format, isSameDay } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EventCard } from "@/components/EventCard";
 import { Badge } from "@/components/ui/badge";
+import { Event } from "@/hooks/useEvents";
 
 interface DayViewProps {
   currentDate: Date;
-  events: Array<{ 
-    id: string; 
-    date: Date; 
-    title: string; 
-    time: string;
-    location: string;
-    category: string;
-    description?: string;
-  }>;
+  events: Event[];
 }
 
 export const DayView = ({ currentDate, events }: DayViewProps) => {
-  const dayEvents = events.filter(event => isSameDay(event.date, currentDate));
+  const dayEvents = events.filter(event => isSameDay(new Date(event.date), currentDate));
 
   return (
     <div className="space-y-4">
@@ -37,7 +30,7 @@ export const DayView = ({ currentDate, events }: DayViewProps) => {
       {dayEvents.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {dayEvents.map((event) => (
-            <EventCard key={event.id} {...event} />
+            <EventCard key={event.id} event={event} />
           ))}
         </div>
       ) : (
