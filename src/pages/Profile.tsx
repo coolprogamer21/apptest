@@ -20,11 +20,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LogOut, Save, User, Bell, Shield } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/lib/routes";
 
 export default function Profile() {
-  const navigate = useNavigate();
+  const { signOut } = useAuth();
   
   // TODO: Replace with actual user data
   const [profile, setProfile] = useState({
@@ -52,7 +52,6 @@ export default function Profile() {
   };
 
   const handleLogout = async () => {
-    const { signOut } = await import("@/contexts/AuthContext");
     await signOut();
   };
 

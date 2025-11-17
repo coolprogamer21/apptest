@@ -23,12 +23,12 @@ import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+  <BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
         <AuthProvider>
+          <Toaster />
+          <Sonner />
           <PWAInstallPrompt />
           <Routes>
           <Route path={ROUTES.HOME} element={<Dashboard />} />
@@ -66,9 +66,9 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </BrowserRouter>
 );
 
 export default App;
