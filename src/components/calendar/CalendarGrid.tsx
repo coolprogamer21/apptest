@@ -1,11 +1,12 @@
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, isSameMonth, isSameDay, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Event } from "@/hooks/useEvents";
 
 interface CalendarGridProps {
   currentDate: Date;
   selectedDate?: Date;
   onSelectDate: (date: Date) => void;
-  events: Array<{ id: string; date: Date; title: string }>;
+  events: Event[];
 }
 
 export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }: CalendarGridProps) => {
@@ -20,7 +21,7 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   const emptyDays = Array(startDayOfWeek).fill(null);
 
   const hasEvent = (date: Date) => {
-    return events.some(event => isSameDay(event.date, date));
+    return events.some(event => isSameDay(new Date(event.date), date));
   };
 
   return (

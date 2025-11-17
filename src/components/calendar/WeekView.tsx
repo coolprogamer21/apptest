@@ -1,12 +1,13 @@
 import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { Event } from "@/hooks/useEvents";
 
 interface WeekViewProps {
   currentDate: Date;
   selectedDate?: Date;
   onSelectDate: (date: Date) => void;
-  events: Array<{ id: string; date: Date; title: string; time: string }>;
+  events: Event[];
 }
 
 export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: WeekViewProps) => {
@@ -15,7 +16,7 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
   const daysInWeek = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getEventsForDay = (date: Date) => {
-    return events.filter(event => isSameDay(event.date, date));
+    return events.filter(event => isSameDay(new Date(event.date), date));
   };
 
   return (
