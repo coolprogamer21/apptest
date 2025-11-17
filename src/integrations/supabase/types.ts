@@ -14,6 +14,125 @@ export type Database = {
   }
   public: {
     Tables: {
+      events: {
+        Row: {
+          attendee_count: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          created_at: string
+          created_by: string | null
+          date: string
+          description: string
+          id: string
+          location: string
+          status: Database["public"]["Enums"]["event_status"]
+          time: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          attendee_count?: number | null
+          category: Database["public"]["Enums"]["event_category"]
+          created_at?: string
+          created_by?: string | null
+          date: string
+          description: string
+          id?: string
+          location: string
+          status?: Database["public"]["Enums"]["event_status"]
+          time: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attendee_count?: number | null
+          category?: Database["public"]["Enums"]["event_category"]
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          description?: string
+          id?: string
+          location?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          time?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          event_cancelled: boolean
+          event_created: boolean
+          event_reminder: boolean
+          event_updated: boolean
+          reminder_time: unknown
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_cancelled?: boolean
+          event_created?: boolean
+          event_reminder?: boolean
+          event_updated?: boolean
+          reminder_time?: unknown
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_cancelled?: boolean
+          event_created?: boolean
+          event_reminder?: boolean
+          event_updated?: boolean
+          reminder_time?: unknown
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          message: string
+          read: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          message: string
+          read?: boolean
+          title: string
+          type: Database["public"]["Enums"]["notification_type"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          message?: string
+          read?: boolean
+          title?: string
+          type?: Database["public"]["Enums"]["notification_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -74,6 +193,13 @@ export type Database = {
     }
     Enums: {
       app_role: "pastor" | "member"
+      event_category: "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach"
+      event_status: "active" | "cancelled" | "completed"
+      notification_type:
+        | "event_created"
+        | "event_updated"
+        | "event_cancelled"
+        | "event_reminder"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -202,6 +328,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["pastor", "member"],
+      event_category: ["Worship", "Study", "Youth", "Fellowship", "Outreach"],
+      event_status: ["active", "cancelled", "completed"],
+      notification_type: [
+        "event_created",
+        "event_updated",
+        "event_cancelled",
+        "event_reminder",
+      ],
     },
   },
 } as const
