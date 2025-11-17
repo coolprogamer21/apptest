@@ -182,9 +182,7 @@ export async function registerBackgroundSync(tag: string): Promise<void> {
 // Helper functions
 
 function getVapidPublicKey(): string {
-  // This would be your VAPID public key
-  // For now, return a placeholder - you'll need to generate this
-  return 'YOUR_VAPID_PUBLIC_KEY';
+  return import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
@@ -207,13 +205,11 @@ async function saveSubscription(subscription: PushSubscription): Promise<void> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    // Save subscription to your backend
-    // You would implement this based on your backend structure
-    console.log('Saving subscription for user:', user.id);
-    // await supabase.from('push_subscriptions').upsert({
-    //   user_id: user.id,
-    //   subscription: subscription.toJSON()
-    // });
+    const subscriptionJSON = subscription.toJSON();
+    await supabase.from('push_subscriptions').upsert([{
+      user_id: user.id,
+      subscription: JSON.parse(JSON.stringify(subscriptionJSON)) as any
+    }]);
   } catch (error) {
     console.error('Failed to save subscription:', error);
   }
@@ -224,11 +220,11 @@ async function removeSubscription(subscription: PushSubscription): Promise<void>
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    // Remove subscription from your backend
-    console.log('Removing subscription for user:', user.id);
-    // await supabase.from('push_subscriptions')
-    //   .delete()
-    //   .eq('user_id', user.id);
+    const subscriptionJSON = subscription.toJSON();
+    await supabase.from('push_subscriptions')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('subscription', JSON.parse(JSON.stringify(subscriptionJSON)) as any);
   } catch (error) {
     console.error('Failed to remove subscription:', error);
   }
