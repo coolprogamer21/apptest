@@ -1,0 +1,152 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+
+export interface Event {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  category: "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach";
+  attendee_count: number | null;
+  status: "active" | "cancelled" | "completed";
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const useEvents = () => {
+  const { user } = useAuth();
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchEvents = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("status", "active")
+        .order("date", { ascending: true })
+        .order("time", { ascending: true });
+
+      if (error) throw error;
+      setEvents(data || []);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      toast.error("Failed to load events");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchEvents();
+
+    // Set up realtime subscription
+    const channel = supabase
+      .channel("events-changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "events",
+        },
+        (payload) => {
+          console.log("Event change detected:", payload);
+          fetchEvents();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const createEvent = async (eventData: Omit<Event, "id" | "created_at" | "updated_at" | "created_by" | "status">) => {
+    try {
+      const { error } = await supabase.from("events").insert({
+        ...eventData,
+        created_by: user?.id,
+        status: "active",
+      });
+
+      if (error) throw error;
+      toast.success("Event created successfully!");
+      return { error: null };
+    } catch (error: any) {
+      console.error("Error creating event:", error);
+      toast.error(error.message || "Failed to create event");
+      return { error };
+    }
+  };
+
+  const updateEvent = async (id: string, eventData: Partial<Event>) => {
+    try {
+      const { error } = await supabase
+        .from("events")
+        .update(eventData)
+        .eq("id", id);
+
+      if (error) throw error;
+      toast.success("Event updated successfully!");
+      return { error: null };
+    } catch (error: any) {
+      console.error("Error updating event:", error);
+      toast.error(error.message || "Failed to update event");
+      return { error };
+    }
+  };
+
+  const deleteEvent = async (id: string) => {
+    try {
+      const { error } = await supabase.from("events").delete().eq("id", id);
+
+      if (error) throw error;
+      toast.success("Event deleted successfully!");
+      return { error: null };
+    } catch (error: any) {
+      console.error("Error deleting event:", error);
+      toast.error(error.message || "Failed to delete event");
+      return { error };
+    }
+  };
+
+  const getEventById = async (id: string) => {
+    try {
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (error) throw error;
+      return { data, error: null };
+    } catch (error: any) {
+      console.error("Error fetching event:", error);
+      return { data: null, error };
+    }
+  };
+
+  const getUpcomingEvents = (limit: number = 3) => {
+    const today = new Date();
+    return events
+      .filter((event) => new Date(event.date) >= today)
+      .slice(0, limit);
+  };
+
+  return {
+    events,
+    loading,
+    createEvent,
+    updateEvent,
+    deleteEvent,
+    getEventById,
+    getUpcomingEvents,
+    refetch: fetchEvents,
+  };
+};
