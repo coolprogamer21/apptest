@@ -17,42 +17,94 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Trash2 } from "lucide-react";
-
-// Mock event data - will be replaced with real data later
-const mockEvent = {
-  id: "1",
-  title: "Sunday Service",
-  date: new Date(2024, 2, 24),
-  time: "10:00",
-  location: "Main Sanctuary",
-  category: "Worship",
-  description: "Join us for our weekly worship service featuring inspiring messages, uplifting music, and a time of fellowship with our church community.",
-  attendeeCount: "150"
-};
+import { useEvents } from "@/hooks/useEvents";
+import { useEffect, useState } from "react";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import type { Event } from "@/hooks/useEvents";
+import { format } from "date-fns";
 
 export default function EditEvent() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { getEventById, updateEvent, deleteEvent, loading } = useEvents();
+  const [event, setEvent] = useState<Event | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // TODO: Fetch actual event data based on id
-  const event = mockEvent;
+  useEffect(() => {
+    const fetchEvent = async () => {
+      if (id) {
+        const result = await getEventById(id);
+        if (result && 'data' in result && result.data) {
+          setEvent(result.data);
+        }
+      }
+    };
+    fetchEvent();
+  }, [id, getEventById]);
 
-  const handleSubmit = (data: EventFormValues) => {
-    // TODO: Update event in database
-    console.log("Updating event:", { id, ...data });
-    toast.success("Event updated successfully!");
-    navigate(ROUTES.ADMIN_EVENTS);
+  if (loading || !event) {
+    return (
+      <Layout showBottomNav={false}>
+        <div className="min-h-screen flex items-center justify-center">
+          <LoadingSpinner size="lg" />
+        </div>
+      </Layout>
+    );
+  }
+
+  const handleSubmit = async (data: EventFormValues) => {
+    if (!id) return;
+    
+    setIsSubmitting(true);
+    try {
+      await updateEvent(id, {
+        title: data.title,
+        description: data.description,
+        date: format(data.date, "yyyy-MM-dd"),
+        time: data.time.length === 5 ? `${data.time}:00` : data.time,
+        location: data.location,
+        category: data.category as "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach",
+        attendee_count: data.attendeeCount ? parseInt(data.attendeeCount, 10) : null,
+      });
+      toast.success("Event updated successfully!");
+      navigate(ROUTES.ADMIN_EVENTS);
+    } catch (error) {
+      toast.error("Failed to update event");
+      console.error("Error updating event:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
     navigate(ROUTES.ADMIN_EVENTS);
   };
 
-  const handleDelete = () => {
-    // TODO: Delete event from database
-    console.log("Deleting event:", id);
-    toast.success("Event deleted successfully!");
-    navigate(ROUTES.ADMIN_EVENTS);
+  const handleDelete = async () => {
+    if (!id) return;
+    
+    setIsDeleting(true);
+    try {
+      await deleteEvent(id);
+      toast.success("Event deleted successfully!");
+      navigate(ROUTES.ADMIN_EVENTS);
+    } catch (error) {
+      toast.error("Failed to delete event");
+      console.error("Error deleting event:", error);
+      setIsDeleting(false);
+    }
+  };
+
+  // Convert event data to form format
+  const initialData = {
+    title: event.title,
+    date: new Date(event.date),
+    time: event.time.substring(0, 5), // Convert "HH:MM:SS" to "HH:MM"
+    location: event.location,
+    category: event.category,
+    description: event.description,
+    attendeeCount: event.attendee_count?.toString() || "",
   };
 
   return (
@@ -62,9 +114,9 @@ export default function EditEvent() {
           <h1 className="text-3xl font-bold">Edit Event</h1>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" className="gap-2">
+              <Button variant="destructive" className="gap-2" disabled={isDeleting}>
                 <Trash2 className="h-4 w-4" />
-                Delete Event
+                {isDeleting ? "Deleting..." : "Delete Event"}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
@@ -90,10 +142,11 @@ export default function EditEvent() {
           </CardHeader>
           <CardContent>
             <EventForm
-              initialData={event}
+              initialData={initialData}
               onSubmit={handleSubmit}
               onCancel={handleCancel}
               submitLabel="Update Event"
+              isSubmitting={isSubmitting}
             />
           </CardContent>
         </Card>

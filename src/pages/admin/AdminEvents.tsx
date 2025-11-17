@@ -21,8 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, Search, Edit, Trash2 } from "lucide-react";
-import { format } from "date-fns";
-import { ROUTES } from "@/lib/routes";
+import { format, parse } from "date-fns";
+import { ROUTES, getEventEditRoute } from "@/lib/routes";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,43 +34,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-
-// Mock events data - will be replaced with real data later
-const mockEvents = [
-  {
-    id: "1",
-    title: "Sunday Service",
-    date: new Date(2024, 2, 24),
-    time: "10:00 AM",
-    location: "Main Sanctuary",
-    category: "Worship",
-    status: "active"
-  },
-  {
-    id: "2",
-    title: "Bible Study",
-    date: new Date(2024, 2, 26),
-    time: "7:00 PM",
-    location: "Fellowship Hall",
-    category: "Study",
-    status: "active"
-  },
-  {
-    id: "3",
-    title: "Youth Group",
-    date: new Date(2024, 2, 28),
-    time: "6:00 PM",
-    location: "Youth Room",
-    category: "Youth",
-    status: "active"
-  }
-];
+import { toast } from "sonner";
+import { useEvents } from "@/hooks/useEvents";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
 
 export default function AdminEvents() {
   const navigate = useNavigate();
+  const { events, loading, deleteEvent } = useEvents();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [events, setEvents] = useState(mockEvents);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase());
@@ -78,9 +50,42 @@ export default function AdminEvents() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleDelete = (id: string) => {
-    setEvents(events.filter((event) => event.id !== id));
+  const handleDelete = async (id: string, title: string) => {
+    try {
+      await deleteEvent(id);
+      toast.success(`Event "${title}" deleted successfully!`);
+    } catch (error) {
+      toast.error("Failed to delete event");
+      console.error("Error deleting event:", error);
+    }
   };
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case "Worship":
+        return "bg-primary/10 text-primary";
+      case "Study":
+        return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
+      case "Youth":
+        return "bg-green-500/10 text-green-700 dark:text-green-400";
+      case "Fellowship":
+        return "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400";
+      case "Outreach":
+        return "bg-purple-500/10 text-purple-700 dark:text-purple-400";
+      default:
+        return "bg-secondary/10 text-secondary-foreground";
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout showBottomNav={false}>
+        <div className="min-h-screen flex items-center justify-center">
+          <LoadingSpinner size="lg" />
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout showBottomNav={false}>
@@ -95,7 +100,7 @@ export default function AdminEvents() {
 
         <Card className="animate-fade-in">
           <CardHeader>
-            <CardTitle>All Events</CardTitle>
+            <CardTitle>All Events ({filteredEvents.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-4">
@@ -127,7 +132,7 @@ export default function AdminEvents() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Event</TableHead>
+                    <TableHead>Title</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Time</TableHead>
                     <TableHead>Location</TableHead>
@@ -138,33 +143,40 @@ export default function AdminEvents() {
                 <TableBody>
                   {filteredEvents.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                        No events found
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                        No events found. Create your first event to get started!
                       </TableCell>
                     </TableRow>
                   ) : (
                     filteredEvents.map((event) => (
                       <TableRow key={event.id}>
                         <TableCell className="font-medium">{event.title}</TableCell>
-                        <TableCell>{format(event.date, "MMM d, yyyy")}</TableCell>
-                        <TableCell>{event.time}</TableCell>
+                        <TableCell>{format(new Date(event.date), "MMM d, yyyy")}</TableCell>
+                        <TableCell>
+                          {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")}
+                        </TableCell>
                         <TableCell>{event.location}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{event.category}</Badge>
+                          <Badge variant="outline" className={getCategoryColor(event.category)}>
+                            {event.category}
+                          </Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
                             <Button
                               variant="ghost"
-                              size="icon"
-                              onClick={() => navigate(`/admin/event/edit/${event.id}`)}
+                              size="sm"
+                              onClick={() => navigate(getEventEditRoute(event.id))}
+                              className="gap-2"
                             >
                               <Edit className="h-4 w-4" />
+                              Edit
                             </Button>
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon">
-                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                <Button variant="ghost" size="sm" className="gap-2 text-destructive hover:text-destructive">
+                                  <Trash2 className="h-4 w-4" />
+                                  Delete
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
@@ -177,7 +189,7 @@ export default function AdminEvents() {
                                 <AlertDialogFooter>
                                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                                   <AlertDialogAction
-                                    onClick={() => handleDelete(event.id)}
+                                    onClick={() => handleDelete(event.id, event.title)}
                                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                   >
                                     Delete

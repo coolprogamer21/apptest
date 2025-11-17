@@ -4,15 +4,35 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EventForm, EventFormValues } from "@/components/admin/EventForm";
 import { ROUTES } from "@/lib/routes";
 import { toast } from "sonner";
+import { useEvents } from "@/hooks/useEvents";
+import { useState } from "react";
+import { format } from "date-fns";
 
 export default function AddEvent() {
   const navigate = useNavigate();
+  const { createEvent } = useEvents();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (data: EventFormValues) => {
-    // TODO: Save event to database
-    console.log("Creating event:", data);
-    toast.success("Event created successfully!");
-    navigate(ROUTES.ADMIN_EVENTS);
+  const handleSubmit = async (data: EventFormValues) => {
+    setIsSubmitting(true);
+    try {
+      await createEvent({
+        title: data.title,
+        description: data.description,
+        date: format(data.date, "yyyy-MM-dd"),
+        time: data.time.length === 5 ? `${data.time}:00` : data.time,
+        location: data.location,
+        category: data.category as "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach",
+        attendee_count: data.attendeeCount ? parseInt(data.attendeeCount, 10) : null,
+      });
+      toast.success("Event created successfully!");
+      navigate(ROUTES.ADMIN_EVENTS);
+    } catch (error) {
+      toast.error("Failed to create event");
+      console.error("Error creating event:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -33,6 +53,7 @@ export default function AddEvent() {
               onSubmit={handleSubmit}
               onCancel={handleCancel}
               submitLabel="Create Event"
+              isSubmitting={isSubmitting}
             />
           </CardContent>
         </Card>
