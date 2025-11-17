@@ -3,8 +3,9 @@ import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar, Clock, MapPin, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, MapPin, Users, Edit } from "lucide-react";
 import { format } from "date-fns";
+import { getEventEditRoute } from "@/lib/routes";
 
 // Mock event data - will be replaced with real data later
 const mockEvent = {
@@ -21,6 +22,9 @@ const mockEvent = {
 export default function EventDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  // TODO: Replace with actual admin role check
+  const isAdmin = false;
 
   // TODO: Fetch actual event data based on id
   const event = mockEvent;
@@ -40,10 +44,25 @@ export default function EventDetails() {
         <Card className="animate-fade-in">
           <CardHeader>
             <div className="flex items-start justify-between gap-4">
-              <CardTitle className="text-3xl">{event.title}</CardTitle>
-              <Badge variant="secondary" className="text-base px-3 py-1">
-                {event.category}
-              </Badge>
+              <div className="flex-1">
+                <CardTitle className="text-3xl">{event.title}</CardTitle>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-base px-3 py-1">
+                  {event.category}
+                </Badge>
+                {isAdmin && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(getEventEditRoute(event.id))}
+                    className="gap-2"
+                  >
+                    <Edit className="h-4 w-4" />
+                    Edit
+                  </Button>
+                )}
+              </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">

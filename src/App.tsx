@@ -10,8 +10,12 @@ import Calendar from "./pages/Calendar";
 import EventDetails from "./pages/EventDetails";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
+import AdminEvents from "./pages/admin/AdminEvents";
+import AddEvent from "./pages/admin/AddEvent";
+import EditEvent from "./pages/admin/EditEvent";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
+import { AdminRoute } from "./components/AdminRoute";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +32,30 @@ const App = () => (
           <Route path={ROUTES.EVENT_DETAILS} element={<EventDetails />} />
           <Route path={ROUTES.PROFILE} element={<Profile />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<Notifications />} />
+          <Route 
+            path={ROUTES.ADMIN_EVENTS} 
+            element={
+              <AdminRoute isAdmin={false}>
+                <AdminEvents />
+              </AdminRoute>
+            } 
+          />
+          <Route 
+            path={ROUTES.ADMIN_EVENT_NEW} 
+            element={
+              <AdminRoute isAdmin={false}>
+                <AddEvent />
+              </AdminRoute>
+            } 
+          />
+          <Route 
+            path={ROUTES.ADMIN_EVENT_EDIT} 
+            element={
+              <AdminRoute isAdmin={false}>
+                <EditEvent />
+              </AdminRoute>
+            } 
+          />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
