@@ -27,9 +27,9 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <BrowserRouter>
-    <AuthProvider>
-      <QueryClientProvider client={queryClient}>
+  <QueryClientProvider client={queryClient}>
+    <BrowserRouter>
+      <AuthProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -107,9 +107,9 @@ const App = () => (
           <NotificationPrompt />
           <OfflineIndicator />
         </TooltipProvider>
-      </QueryClientProvider>
-    </AuthProvider>
-  </BrowserRouter>
+      </AuthProvider>
+    </BrowserRouter>
+  </QueryClientProvider>
 );
 
 export default App;
