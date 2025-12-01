@@ -1,4 +1,4 @@
-import { Menu, Settings, HelpCircle, Info, Shield, Home } from "lucide-react";
+import { Menu, Settings, Shield, Home } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -58,16 +58,6 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
             <Settings className="h-5 w-5" />
             <span>Settings</span>
           </NavLink>
-          
-          <button className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors text-left">
-            <HelpCircle className="h-5 w-5" />
-            <span>Help & Support</span>
-          </button>
-          
-          <button className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors text-left">
-            <Info className="h-5 w-5" />
-            <span>About</span>
-          </button>
         </div>
       </SheetContent>
     </Sheet>
