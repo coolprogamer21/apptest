@@ -2,14 +2,55 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key',
 };
+
+// Input validation schema
+const notificationTypes = ['event_created', 'event_updated', 'event_cancelled', 'event_reminder'] as const;
+type NotificationType = typeof notificationTypes[number];
 
 interface PushNotificationRequest {
   event_id: string;
   title: string;
   message: string;
-  type: 'event_created' | 'event_updated' | 'event_cancelled' | 'event_reminder';
+  type: NotificationType;
+}
+
+// UUID validation regex
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function validateInput(data: any): { valid: boolean; error?: string; data?: PushNotificationRequest } {
+  // Check required fields
+  if (!data || typeof data !== 'object') {
+    return { valid: false, error: 'Invalid request body' };
+  }
+
+  const { event_id, title, message, type } = data;
+
+  // Validate event_id (UUID)
+  if (!event_id || typeof event_id !== 'string' || !UUID_REGEX.test(event_id)) {
+    return { valid: false, error: 'Invalid event_id: must be a valid UUID' };
+  }
+
+  // Validate title (max 100 characters)
+  if (!title || typeof title !== 'string' || title.length === 0 || title.length > 100) {
+    return { valid: false, error: 'Invalid title: must be 1-100 characters' };
+  }
+
+  // Validate message (max 500 characters)
+  if (!message || typeof message !== 'string' || message.length === 0 || message.length > 500) {
+    return { valid: false, error: 'Invalid message: must be 1-500 characters' };
+  }
+
+  // Validate type (enum)
+  if (!type || !notificationTypes.includes(type as NotificationType)) {
+    return { valid: false, error: `Invalid type: must be one of ${notificationTypes.join(', ')}` };
+  }
+
+  return {
+    valid: true,
+    data: { event_id, title, message, type: type as NotificationType }
+  };
 }
 
 interface PushSubscription {
@@ -131,13 +172,44 @@ Deno.serve(async (req) => {
   try {
     console.log('Push notification request received');
 
+    // Verify API key authentication
+    const apiKey = req.headers.get('x-api-key');
+    const expectedApiKey = Deno.env.get('PUSH_NOTIFICATION_API_KEY');
+
+    if (!expectedApiKey) {
+      console.error('PUSH_NOTIFICATION_API_KEY not configured');
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!apiKey || apiKey !== expectedApiKey) {
+      console.warn('Unauthorized push notification request - invalid API key');
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // Initialize Supabase client with service role
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Parse request body
-    const { event_id, title, message, type }: PushNotificationRequest = await req.json();
+    // Parse and validate request body
+    const requestData = await req.json();
+    const validation = validateInput(requestData);
+
+    if (!validation.valid) {
+      console.error('Invalid request data:', validation.error);
+      return new Response(
+        JSON.stringify({ error: validation.error }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { event_id, title, message, type } = validation.data!;
 
     console.log('Notification details:', { event_id, title, type });
 
