@@ -1,4 +1,4 @@
-import { Menu, Settings, HelpCircle, Info, Shield } from "lucide-react";
+import { Menu, Settings, HelpCircle, Info, Shield, Home } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -28,8 +28,17 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>
         <div className="flex flex-col gap-4 mt-6">
+          <NavLink
+            to={ROUTES.HOME}
+            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+          >
+            <Home className="h-5 w-5" />
+            <span className="font-medium">Home</span>
+          </NavLink>
+          
           {isAdmin && (
             <>
+              <Separator />
               <NavLink
                 to={ROUTES.ADMIN_EVENTS}
                 className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
@@ -37,9 +46,10 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
                 <Shield className="h-5 w-5" />
                 <span className="font-medium">Admin Panel</span>
               </NavLink>
-              <Separator />
             </>
           )}
+          
+          <Separator />
           
           <NavLink
             to={ROUTES.PROFILE}
