@@ -27,9 +27,9 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <BrowserRouter>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AuthProvider>
+    <AuthProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
           <Toaster />
           <Sonner />
           <PWAInstallPrompt />
@@ -105,9 +105,9 @@ const App = () => (
           </Routes>
           <NotificationPrompt />
           <OfflineIndicator />
-        </AuthProvider>
-      </TooltipProvider>
-    </QueryClientProvider>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </AuthProvider>
   </BrowserRouter>
 );
 
