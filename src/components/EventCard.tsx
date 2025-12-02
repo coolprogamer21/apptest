@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import { getEventRoute } from "@/lib/routes";
 import { Event } from "@/hooks/useEvents";
+import { formatTime12Hour } from "@/lib/formatTime";
 
 interface EventCardProps {
   event: Event;
@@ -32,7 +33,7 @@ export const EventCard = ({ event }: EventCardProps) => {
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="h-4 w-4" />
-          <span>{time}</span>
+          <span>{formatTime12Hour(time)}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <MapPin className="h-4 w-4" />

@@ -2,7 +2,7 @@ import { Layout } from "@/components/Layout";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, Bell, Users, BookOpen } from "lucide-react";
+import { Calendar, Bell, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/lib/routes";
 
@@ -13,7 +13,6 @@ export default function Dashboard() {
     { icon: Calendar, label: "View Calendar", path: ROUTES.CALENDAR },
     { icon: Bell, label: "Notifications", path: ROUTES.NOTIFICATIONS },
     { icon: Users, label: "My Profile", path: ROUTES.PROFILE },
-    { icon: BookOpen, label: "Resources", path: "#" },
   ];
 
   return (
