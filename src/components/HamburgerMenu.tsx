@@ -1,4 +1,4 @@
-import { Menu, Settings, Shield, Home, User } from "lucide-react";
+import { Menu, Settings, Shield, Home, User, Users } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -83,7 +83,14 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
                 className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
               >
                 <Shield className="h-5 w-5" />
-                <span className="font-medium">Admin Panel</span>
+                <span className="font-medium">Manage Events</span>
+              </NavLink>
+              <NavLink
+                to={ROUTES.ADMIN_USER_ROLES}
+                className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+              >
+                <Users className="h-5 w-5" />
+                <span className="font-medium">Manage Users</span>
               </NavLink>
             </>
           )}

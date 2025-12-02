@@ -82,11 +82,11 @@ export default function Notifications() {
   return (
     <Layout>
       <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Notifications</h1>
+            <h1 className="text-2xl md:text-3xl font-bold">Notifications</h1>
             {unreadCount > 0 && (
-              <p className="text-muted-foreground mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 You have {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
               </p>
             )}
@@ -96,17 +96,19 @@ export default function Notifications() {
               {unreadCount > 0 && (
                 <Button variant="outline" size="sm" onClick={markAllAsRead} className="gap-2">
                   <CheckCheck className="h-4 w-4" />
-                  Mark All Read
+                  <span className="hidden sm:inline">Mark All Read</span>
+                  <span className="sm:hidden">Read All</span>
                 </Button>
               )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     <Trash2 className="h-4 w-4" />
-                    Clear All
+                    <span className="hidden sm:inline">Clear All</span>
+                    <span className="sm:hidden">Clear</span>
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent>
+                <AlertDialogContent className="max-w-[90vw] sm:max-w-lg">
                   <AlertDialogHeader>
                     <AlertDialogTitle>Clear All Notifications</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -144,65 +146,65 @@ export default function Notifications() {
                   {notifications.map((notification) => (
                     <div
                       key={notification.id}
-                      className={`p-4 hover:bg-muted/50 transition-colors cursor-pointer ${
+                      className={`p-3 sm:p-4 hover:bg-muted/50 transition-colors cursor-pointer ${
                         !notification.read ? "bg-primary/5" : ""
                       }`}
                       onClick={() => handleNotificationClick(notification)}
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-start gap-3 flex-1">
-                          <div
-                            className={`p-2 rounded-full ${getNotificationColor(
-                              notification.type
-                            )}`}
-                          >
-                            {getNotificationIcon(notification.type)}
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`p-2 rounded-full shrink-0 ${getNotificationColor(
+                            notification.type
+                          )}`}
+                        >
+                          {getNotificationIcon(notification.type)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2 mb-1">
+                            <h3 className="font-semibold text-sm line-clamp-2">{notification.title}</h3>
+                            {!notification.read && (
+                              <Badge variant="default" className="shrink-0 text-xs">
+                                New
+                              </Badge>
+                            )}
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2 mb-1">
-                              <h3 className="font-semibold text-sm">{notification.title}</h3>
-                              {!notification.read && (
-                                <Badge variant="default" className="ml-2 shrink-0">
-                                  New
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-sm text-muted-foreground mb-2">
-                              {notification.message}
-                            </p>
+                          <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+                            {notification.message}
+                          </p>
+                          <div className="flex items-center justify-between gap-2">
                             <p className="text-xs text-muted-foreground">
                               {formatDistanceToNow(new Date(notification.created_at), {
                                 addSuffix: true,
                               })}
                             </p>
+                            <div className="flex items-center gap-1">
+                              {!notification.read && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    markAsRead(notification.id);
+                                  }}
+                                  className="h-8 px-2 text-xs"
+                                >
+                                  <Check className="h-3 w-3 sm:mr-1" />
+                                  <span className="hidden sm:inline">Read</span>
+                                </Button>
+                              )}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDelete(notification.id);
+                                }}
+                                className="h-8 px-2 text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {!notification.read && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                markAsRead(notification.id);
-                              }}
-                              className="gap-2"
-                            >
-                              <Check className="h-4 w-4" />
-                              Mark Read
-                            </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDelete(notification.id);
-                            }}
-                            className="text-destructive hover:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
                         </div>
                       </div>
                     </div>

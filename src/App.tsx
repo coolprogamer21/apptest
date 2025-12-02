@@ -18,6 +18,7 @@ import Install from "./pages/Install";
 import AdminEvents from "./pages/admin/AdminEvents";
 import AddEvent from "./pages/admin/AddEvent";
 import EditEvent from "./pages/admin/EditEvent";
+import UserRoles from "./pages/admin/UserRoles";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
@@ -97,6 +98,14 @@ const App = () => (
               element={
                 <AdminRoute>
                   <EditEvent />
+                </AdminRoute>
+              } 
+            />
+            <Route 
+              path={ROUTES.ADMIN_USER_ROLES} 
+              element={
+                <AdminRoute>
+                  <UserRoles />
                 </AdminRoute>
               } 
             />
