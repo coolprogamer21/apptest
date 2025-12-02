@@ -7,6 +7,7 @@ export const ROUTES = {
   ADMIN_EVENTS: '/admin/events',
   ADMIN_EVENT_NEW: '/admin/event/new',
   ADMIN_EVENT_EDIT: '/admin/event/edit/:id',
+  ADMIN_USER_ROLES: '/admin/users',
   PROFILE: '/profile',
   NOTIFICATIONS: '/notifications',
 } as const;
