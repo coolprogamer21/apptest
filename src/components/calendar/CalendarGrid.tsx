@@ -1,6 +1,7 @@
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, isSameMonth, isSameDay, isToday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Event } from "@/hooks/useEvents";
+import { formatTime12Hour } from "@/lib/formatTime";
 
 interface CalendarGridProps {
   currentDate: Date;
@@ -20,8 +21,8 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   // Add empty cells for days before the month starts
   const emptyDays = Array(startDayOfWeek).fill(null);
 
-  const hasEvent = (date: Date) => {
-    return events.some(event => isSameDay(new Date(event.date), date));
+  const getEventsForDay = (date: Date) => {
+    return events.filter(event => isSameDay(new Date(event.date), date));
   };
 
   return (
@@ -43,27 +44,44 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
         {daysInMonth.map((date) => {
           const isSelected = selectedDate && isSameDay(date, selectedDate);
           const isCurrentDay = isToday(date);
-          const hasEvents = hasEvent(date);
+          const dayEvents = getEventsForDay(date);
 
           return (
             <button
               key={date.toISOString()}
               onClick={() => onSelectDate(date)}
               className={cn(
-                "aspect-square rounded-lg flex flex-col items-center justify-center relative transition-all",
-                "hover:bg-accent hover:scale-105",
-                isSelected && "bg-primary text-primary-foreground hover:bg-primary/90",
+                "min-h-[80px] md:min-h-[100px] rounded-lg flex flex-col items-start p-1 md:p-2 relative transition-all border",
+                "hover:bg-accent",
+                isSelected && "bg-primary/10 border-primary",
                 isCurrentDay && !isSelected && "border-2 border-primary",
+                !isSelected && !isCurrentDay && "border-border",
                 !isSameMonth(date, currentDate) && "text-muted-foreground opacity-50"
               )}
             >
-              <span className="text-sm font-medium">{format(date, "d")}</span>
-              {hasEvents && (
-                <div className={cn(
-                  "absolute bottom-1 w-1 h-1 rounded-full",
-                  isSelected ? "bg-primary-foreground" : "bg-primary"
-                )} />
-              )}
+              <span className={cn(
+                "text-sm font-medium mb-1",
+                isCurrentDay && "bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center"
+              )}>
+                {format(date, "d")}
+              </span>
+              <div className="w-full space-y-0.5 overflow-hidden">
+                {dayEvents.slice(0, 2).map((event) => (
+                  <div
+                    key={event.id}
+                    className="text-[10px] md:text-xs bg-primary/20 text-primary rounded px-1 py-0.5 truncate"
+                    title={`${event.title} - ${formatTime12Hour(event.time)}`}
+                  >
+                    <span className="hidden md:inline">{formatTime12Hour(event.time)} </span>
+                    {event.title}
+                  </div>
+                ))}
+                {dayEvents.length > 2 && (
+                  <div className="text-[10px] text-muted-foreground">
+                    +{dayEvents.length - 2} more
+                  </div>
+                )}
+              </div>
             </button>
           );
         })}

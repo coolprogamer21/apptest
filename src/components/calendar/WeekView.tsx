@@ -2,6 +2,7 @@ import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay, isToday }
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Event } from "@/hooks/useEvents";
+import { formatTime12Hour } from "@/lib/formatTime";
 
 interface WeekViewProps {
   currentDate: Date;
@@ -53,7 +54,7 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
                 <div className="space-y-1 pt-2 border-t">
                   {dayEvents.slice(0, 3).map((event) => (
                     <div key={event.id} className="text-xs truncate">
-                      <span className="font-medium">{event.time}</span>
+                      <span className="font-medium">{formatTime12Hour(event.time)}</span>
                       <p className="text-muted-foreground truncate">{event.title}</p>
                     </div>
                   ))}
