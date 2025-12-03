@@ -48,146 +48,46 @@ function validateInput(data: any): { valid: boolean; error?: string; data?: Push
   };
 }
 
-interface FCMTokenRecord {
-  user_id: string;
-  subscription: {
-    fcm_token?: string;
-    endpoint?: string;
-    keys?: {
-      p256dh: string;
-      auth: string;
-    };
-  };
-}
-
-// Get OAuth2 access token from service account
-async function getAccessToken(serviceAccount: any): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  
-  const header = {
-    alg: 'RS256',
-    typ: 'JWT',
-    kid: serviceAccount.private_key_id
-  };
-
-  const payload = {
-    iss: serviceAccount.client_email,
-    scope: 'https://www.googleapis.com/auth/firebase.messaging',
-    aud: 'https://oauth2.googleapis.com/token',
-    iat: now,
-    exp: now + 3600
-  };
-
-  // Encode header and payload
-  const encodedHeader = btoa(JSON.stringify(header)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-  const encodedPayload = btoa(JSON.stringify(payload)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-  
-  const unsignedToken = `${encodedHeader}.${encodedPayload}`;
-
-  // Import the private key
-  const privateKeyPem = serviceAccount.private_key;
-  const pemHeader = '-----BEGIN PRIVATE KEY-----';
-  const pemFooter = '-----END PRIVATE KEY-----';
-  const pemContents = privateKeyPem
-    .replace(pemHeader, '')
-    .replace(pemFooter, '')
-    .replace(/\s/g, '');
-  
-  const binaryKey = Uint8Array.from(atob(pemContents), c => c.charCodeAt(0));
-
-  const cryptoKey = await crypto.subtle.importKey(
-    'pkcs8',
-    binaryKey,
-    {
-      name: 'RSASSA-PKCS1-v1_5',
-      hash: 'SHA-256',
-    },
-    false,
-    ['sign']
-  );
-
-  // Sign the token
-  const signature = await crypto.subtle.sign(
-    'RSASSA-PKCS1-v1_5',
-    cryptoKey,
-    new TextEncoder().encode(unsignedToken)
-  );
-
-  const encodedSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=/g, '');
-
-  const jwt = `${unsignedToken}.${encodedSignature}`;
-
-  // Exchange JWT for access token
-  const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
-  });
-
-  if (!tokenResponse.ok) {
-    const errorText = await tokenResponse.text();
-    console.error('Failed to get access token:', errorText);
-    throw new Error('Failed to get FCM access token');
-  }
-
-  const tokenData = await tokenResponse.json();
-  return tokenData.access_token;
-}
-
-// Send FCM notification using HTTP v1 API
-async function sendFCMNotification(
-  fcmToken: string,
+// Send notification via OneSignal REST API
+async function sendOneSignalNotification(
+  appId: string,
+  apiKey: string,
+  playerIds: string[],
   title: string,
-  body: string,
-  data: Record<string, string>,
-  accessToken: string,
-  projectId: string
-): Promise<boolean> {
+  message: string,
+  data: Record<string, string>
+): Promise<{ success: boolean; sent: number; error?: string }> {
   try {
-    const response = await fetch(
-      `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: {
-            token: fcmToken,
-            notification: {
-              title,
-              body,
-            },
-            data,
-            android: {
-              priority: 'high',
-              notification: {
-                icon: 'ic_notification',
-                color: '#1e3a8a',
-              },
-            },
-          },
-        }),
-      }
-    );
+    const response = await fetch('https://onesignal.com/api/v1/notifications', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${apiKey}`,
+      },
+      body: JSON.stringify({
+        app_id: appId,
+        include_player_ids: playerIds,
+        headings: { en: title },
+        contents: { en: message },
+        data: data,
+        android_channel_id: 'default',
+        ios_sound: 'default',
+        android_sound: 'default',
+      }),
+    });
+
+    const result = await response.json();
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('FCM send failed:', errorText);
-      return false;
+      console.error('OneSignal API error:', result);
+      return { success: false, sent: 0, error: result.errors?.[0] || 'Failed to send notification' };
     }
 
-    console.log('FCM notification sent successfully');
-    return true;
-  } catch (error) {
-    console.error('Error sending FCM notification:', error);
-    return false;
+    console.log('OneSignal notification sent successfully:', result);
+    return { success: true, sent: result.recipients || playerIds.length };
+  } catch (error: any) {
+    console.error('Error sending OneSignal notification:', error);
+    return { success: false, sent: 0, error: error.message };
   }
 }
 
@@ -219,18 +119,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Get FCM service account
-    const serviceAccountJson = Deno.env.get('FCM_SERVICE_ACCOUNT');
-    if (!serviceAccountJson) {
-      console.error('FCM_SERVICE_ACCOUNT not configured');
+    // Get OneSignal credentials
+    const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
+    const oneSignalApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
+
+    if (!oneSignalAppId || !oneSignalApiKey) {
+      console.error('OneSignal credentials not configured');
       return new Response(
-        JSON.stringify({ error: 'FCM not configured' }),
+        JSON.stringify({ error: 'OneSignal not configured' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-
-    const serviceAccount = JSON.parse(serviceAccountJson);
-    const projectId = serviceAccount.project_id;
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -298,52 +197,50 @@ Deno.serve(async (req) => {
 
     console.log(`Sending to ${filteredSubscriptions.length} users after filtering`);
 
-    // Get access token for FCM
-    const accessToken = await getAccessToken(serviceAccount);
+    // Collect OneSignal player IDs
+    const playerIds: string[] = [];
+    for (const sub of filteredSubscriptions) {
+      const subscription = sub.subscription as any;
+      if (subscription?.player_id) {
+        playerIds.push(subscription.player_id);
+      }
+    }
 
-    // Send notifications
+    if (playerIds.length === 0) {
+      console.log('No valid player IDs found');
+      return new Response(
+        JSON.stringify({ success: true, message: 'No valid subscriptions', sent: 0 }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Send notification via OneSignal
     const notificationData = {
       event_id,
       type,
       url: `/event/${event_id}`,
     };
 
-    const results = await Promise.allSettled(
-      filteredSubscriptions.map(async (sub) => {
-        const subscription = sub.subscription as FCMTokenRecord['subscription'];
-        
-        // Check if this is an FCM token subscription
-        if (subscription.fcm_token) {
-          return sendFCMNotification(
-            subscription.fcm_token,
-            title,
-            message,
-            notificationData,
-            accessToken,
-            projectId
-          );
-        }
-        
-        // Skip web push subscriptions (no longer supported)
-        console.log('Skipping web push subscription for user:', sub.user_id);
-        return false;
-      })
+    const result = await sendOneSignalNotification(
+      oneSignalAppId,
+      oneSignalApiKey,
+      playerIds,
+      title,
+      message,
+      notificationData
     );
 
-    const successCount = results.filter((r) => r.status === 'fulfilled' && r.value).length;
-    const failureCount = results.length - successCount;
-
-    console.log(`Push notifications sent: ${successCount} successful, ${failureCount} failed`);
+    console.log(`Push notifications result: ${result.sent} sent`);
 
     return new Response(
       JSON.stringify({
-        success: true,
-        sent: successCount,
-        failed: failureCount,
-        total: filteredSubscriptions.length,
+        success: result.success,
+        sent: result.sent,
+        total: playerIds.length,
+        error: result.error,
       }),
       {
-        status: 200,
+        status: result.success ? 200 : 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
     );
