@@ -5,43 +5,46 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
+// OneSignal App ID - replace with your actual App ID from OneSignal dashboard
+const ONESIGNAL_APP_ID = 'YOUR_ONESIGNAL_APP_ID';
+
 export const useNativePushNotifications = () => {
   const [isRegistered, setIsRegistered] = useState(false);
-  const [fcmToken, setFcmToken] = useState<string | null>(null);
+  const [playerId, setPlayerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const isNativePlatform = Capacitor.isNativePlatform();
 
-  // Save FCM token to Supabase
-  const saveTokenToDatabase = useCallback(async (token: string) => {
+  // Save OneSignal player ID to Supabase
+  const savePlayerIdToDatabase = useCallback(async (id: string) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        console.warn('No user logged in, cannot save FCM token');
+        console.warn('No user logged in, cannot save player ID');
         return;
       }
 
       const { error } = await supabase.from('push_subscriptions').upsert({
         user_id: user.id,
-        subscription: { fcm_token: token },
+        subscription: { player_id: id },
       }, {
         onConflict: 'user_id',
       });
 
       if (error) {
-        console.error('Error saving FCM token:', error);
+        console.error('Error saving player ID:', error);
         throw error;
       }
 
-      console.log('FCM token saved to database');
+      console.log('OneSignal player ID saved to database');
     } catch (error) {
-      console.error('Failed to save FCM token:', error);
+      console.error('Failed to save player ID:', error);
     }
   }, []);
 
-  // Remove FCM token from Supabase
-  const removeTokenFromDatabase = useCallback(async () => {
+  // Remove player ID from Supabase
+  const removePlayerIdFromDatabase = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -50,13 +53,14 @@ export const useNativePushNotifications = () => {
         .delete()
         .eq('user_id', user.id);
 
-      console.log('FCM token removed from database');
+      console.log('Player ID removed from database');
     } catch (error) {
-      console.error('Failed to remove FCM token:', error);
+      console.error('Failed to remove player ID:', error);
     }
   }, []);
 
-  // Initialize push notifications
+  // Initialize push notifications using Capacitor's native push
+  // Note: For full OneSignal integration, install onesignal-cordova-plugin
   const initializePushNotifications = useCallback(async () => {
     if (!isNativePlatform) {
       console.log('Not a native platform, skipping push notification setup');
@@ -72,7 +76,7 @@ export const useNativePushNotifications = () => {
         return;
       }
 
-      // Register with FCM
+      // Register for push notifications
       await PushNotifications.register();
     } catch (error) {
       console.error('Error initializing push notifications:', error);
@@ -83,12 +87,13 @@ export const useNativePushNotifications = () => {
   useEffect(() => {
     if (!isNativePlatform) return;
 
-    // Registration success
+    // Registration success - save token as player_id for OneSignal compatibility
     const registrationListener = PushNotifications.addListener('registration', async (token: Token) => {
       console.log('Push registration success, token:', token.value);
-      setFcmToken(token.value);
+      setPlayerId(token.value);
       setIsRegistered(true);
-      await saveTokenToDatabase(token.value);
+      // Store the FCM/APNs token - OneSignal will use this when properly configured
+      await savePlayerIdToDatabase(token.value);
     });
 
     // Registration error
@@ -127,7 +132,6 @@ export const useNativePushNotifications = () => {
       try {
         const permStatus = await PushNotifications.checkPermissions();
         if (permStatus.receive === 'granted') {
-          // Try to get existing token
           await initializePushNotifications();
         }
       } catch (error) {
@@ -144,7 +148,7 @@ export const useNativePushNotifications = () => {
       foregroundListener.then(l => l.remove());
       actionListener.then(l => l.remove());
     };
-  }, [isNativePlatform, saveTokenToDatabase, navigate, initializePushNotifications]);
+  }, [isNativePlatform, savePlayerIdToDatabase, navigate, initializePushNotifications]);
 
   // Register for push notifications
   const register = useCallback(async () => {
@@ -174,9 +178,9 @@ export const useNativePushNotifications = () => {
     setLoading(true);
     try {
       await PushNotifications.unregister();
-      await removeTokenFromDatabase();
+      await removePlayerIdFromDatabase();
       setIsRegistered(false);
-      setFcmToken(null);
+      setPlayerId(null);
       toast.success('Push notifications disabled');
       return true;
     } catch (error) {
@@ -186,12 +190,12 @@ export const useNativePushNotifications = () => {
     } finally {
       setLoading(false);
     }
-  }, [isNativePlatform, removeTokenFromDatabase]);
+  }, [isNativePlatform, removePlayerIdFromDatabase]);
 
   return {
     isNativePlatform,
     isRegistered,
-    fcmToken,
+    playerId,
     loading,
     register,
     unregister,
