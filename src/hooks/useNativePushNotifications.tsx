@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
 // OneSignal App ID - replace with your actual App ID from OneSignal dashboard
-const ONESIGNAL_APP_ID = 'YOUR_ONESIGNAL_APP_ID';
+const ONESIGNAL_APP_ID = '8e048f31-bd05-4d3b-9691-c59c8a2babec';
 
 export const useNativePushNotifications = () => {
   const [isRegistered, setIsRegistered] = useState(false);
