@@ -4,6 +4,7 @@ import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Form,
   FormControl,
@@ -11,6 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import {
   Select,
@@ -39,6 +41,9 @@ const eventFormSchema = z.object({
   category: z.string().min(1, "Category is required"),
   description: z.string().min(10, "Description must be at least 10 characters").max(1000),
   attendeeCount: z.string().optional(),
+  isRecurring: z.boolean().default(false),
+  recurrencePattern: z.string().optional(),
+  recurrenceEndDate: z.date().optional(),
 });
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;
@@ -68,8 +73,13 @@ export function EventForm({
       category: initialData?.category || "",
       description: initialData?.description || "",
       attendeeCount: initialData?.attendeeCount || "",
+      isRecurring: initialData?.isRecurring || false,
+      recurrencePattern: initialData?.recurrencePattern || "",
+      recurrenceEndDate: initialData?.recurrenceEndDate || undefined,
     },
   });
+
+  const isRecurring = form.watch("isRecurring");
 
   return (
     <Form {...form}>
@@ -217,6 +227,100 @@ export function EventForm({
             </FormItem>
           )}
         />
+
+        {/* Recurrence Section */}
+        <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+          <FormField
+            control={form.control}
+            name="isRecurring"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between">
+                <div className="space-y-0.5">
+                  <FormLabel>Recurring Event</FormLabel>
+                  <FormDescription>
+                    Automatically repeat this event on a schedule
+                  </FormDescription>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+
+          {isRecurring && (
+            <div className="grid gap-4 md:grid-cols-2 pt-2">
+              <FormField
+                control={form.control}
+                name="recurrencePattern"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Repeat Pattern</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select frequency" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="daily">Daily</SelectItem>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="biweekly">Every 2 Weeks</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="yearly">Yearly</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="recurrenceEndDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>End Date (Optional)</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>No end date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) => date < new Date()}
+                          initialFocus
+                          className="pointer-events-auto"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          )}
+        </div>
 
         <div className="flex gap-4 justify-end">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>

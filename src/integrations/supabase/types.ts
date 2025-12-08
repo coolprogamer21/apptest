@@ -23,7 +23,11 @@ export type Database = {
           date: string
           description: string
           id: string
+          is_recurring: boolean
           location: string
+          parent_event_id: string | null
+          recurrence_end_date: string | null
+          recurrence_pattern: string | null
           status: Database["public"]["Enums"]["event_status"]
           time: string
           title: string
@@ -37,7 +41,11 @@ export type Database = {
           date: string
           description: string
           id?: string
+          is_recurring?: boolean
           location: string
+          parent_event_id?: string | null
+          recurrence_end_date?: string | null
+          recurrence_pattern?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           time: string
           title: string
@@ -51,13 +59,25 @@ export type Database = {
           date?: string
           description?: string
           id?: string
+          is_recurring?: boolean
           location?: string
+          parent_event_id?: string | null
+          recurrence_end_date?: string | null
+          recurrence_pattern?: string | null
           status?: Database["public"]["Enums"]["event_status"]
           time?: string
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "events_parent_event_id_fkey"
+            columns: ["parent_event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notification_preferences: {
         Row: {

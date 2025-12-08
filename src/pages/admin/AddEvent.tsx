@@ -24,6 +24,11 @@ export default function AddEvent() {
         location: data.location,
         category: data.category as "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach",
         attendee_count: data.attendeeCount ? parseInt(data.attendeeCount, 10) : null,
+        is_recurring: data.isRecurring,
+        recurrence_pattern: data.isRecurring ? data.recurrencePattern : null,
+        recurrence_end_date: data.isRecurring && data.recurrenceEndDate 
+          ? format(data.recurrenceEndDate, "yyyy-MM-dd") 
+          : null,
       });
       toast.success("Event created successfully!");
       navigate(ROUTES.ADMIN_EVENTS);
