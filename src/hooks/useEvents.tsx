@@ -23,6 +23,14 @@ export const useEvents = () => {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const filterStartedEvents = (eventList: Event[]) => {
+    const now = new Date();
+    return eventList.filter((event) => {
+      const eventDateTime = new Date(`${event.date}T${event.time}`);
+      return eventDateTime > now;
+    });
+  };
+
   const fetchEvents = async () => {
     try {
       const { data, error } = await supabase
@@ -33,7 +41,8 @@ export const useEvents = () => {
         .order("time", { ascending: true });
 
       if (error) throw error;
-      setEvents(data || []);
+      // Filter out events that have already started
+      setEvents(filterStartedEvents(data || []));
     } catch (error) {
       console.error("Error fetching events:", error);
       toast.error("Failed to load events");
