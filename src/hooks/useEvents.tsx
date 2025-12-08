@@ -16,6 +16,10 @@ export interface Event {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+  is_recurring: boolean;
+  recurrence_pattern: string | null;
+  recurrence_end_date: string | null;
+  parent_event_id: string | null;
 }
 
 export const useEvents = () => {
@@ -76,7 +80,7 @@ export const useEvents = () => {
     };
   }, []);
 
-  const createEvent = async (eventData: Omit<Event, "id" | "created_at" | "updated_at" | "created_by" | "status">) => {
+  const createEvent = async (eventData: Omit<Event, "id" | "created_at" | "updated_at" | "created_by" | "status" | "parent_event_id">) => {
     try {
       const { error } = await supabase.from("events").insert({
         ...eventData,
