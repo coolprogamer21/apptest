@@ -2,7 +2,6 @@ import { ReactNode } from "react";
 import { HamburgerMenu } from "./HamburgerMenu";
 import { BottomNavigation } from "./BottomNavigation";
 import { useRole } from "@/hooks/useRole";
-import logo from "@/assets/logo.png";
 
 interface LayoutProps {
   children: ReactNode;
