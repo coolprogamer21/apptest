@@ -19,7 +19,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { toast } from "sonner";
 import { ROUTES } from "@/lib/routes";
-import logo from "@/assets/logo.png";
+
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -82,8 +82,8 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4">
       <Card className="w-full max-w-md animate-fade-in">
-        <CardHeader className="text-center space-y-4">
-          <img src={logo} alt="Williamsport Assembly" className="h-16 w-auto mx-auto" />
+        <CardHeader className="text-center space-y-2">
+          <CardTitle className="text-2xl font-bold text-primary">Williamsport AG</CardTitle>
           <CardDescription>Church congregation management</CardDescription>
         </CardHeader>
         <CardContent>

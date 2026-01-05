@@ -25,7 +25,7 @@ export const Layout = ({
             {title ? (
               <h1 className="text-xl font-bold text-foreground">{title}</h1>
             ) : (
-              <img src={logo} alt="Williamsport Assembly" className="h-10 w-auto" />
+              <h1 className="text-xl font-bold text-primary">Williamsport AG</h1>
             )}
           </div>
         </div>
