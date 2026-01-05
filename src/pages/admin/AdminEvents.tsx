@@ -90,20 +90,21 @@ export default function AdminEvents() {
   return (
     <Layout showBottomNav={false}>
       <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Event Management</h1>
-          <Button onClick={() => navigate(ROUTES.ADMIN_EVENT_NEW)} className="gap-2">
+        {/* Header - stacks on mobile */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h1 className="text-2xl md:text-3xl font-bold">Event Management</h1>
+          <Button onClick={() => navigate(ROUTES.ADMIN_EVENT_NEW)} className="gap-2 w-full sm:w-auto">
             <Plus className="h-4 w-4" />
             Add New Event
           </Button>
         </div>
 
         <Card className="animate-fade-in">
-          <CardHeader>
-            <CardTitle>All Events ({filteredEvents.length})</CardTitle>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg md:text-xl">All Events ({filteredEvents.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -114,7 +115,7 @@ export default function AdminEvents() {
                 />
               </div>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                   <SelectValue placeholder="Filter by category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,7 +129,8 @@ export default function AdminEvents() {
               </Select>
             </div>
 
-            <div className="rounded-md border">
+            {/* Desktop Table - hidden on mobile */}
+            <div className="hidden md:block rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -204,6 +206,75 @@ export default function AdminEvents() {
                   )}
                 </TableBody>
               </Table>
+            </div>
+
+            {/* Mobile Cards - visible only on mobile */}
+            <div className="md:hidden space-y-3">
+              {filteredEvents.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No events found. Create your first event to get started!
+                </div>
+              ) : (
+                filteredEvents.map((event) => (
+                  <Card key={event.id} className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold truncate">{event.title}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {format(new Date(event.date), "MMM d, yyyy")} at{" "}
+                            {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className={`${getCategoryColor(event.category)} shrink-0`}>
+                          {event.category}
+                        </Badge>
+                      </div>
+                      
+                      <p className="text-sm text-muted-foreground truncate">
+                        📍 {event.location}
+                      </p>
+
+                      <div className="flex gap-2 pt-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => navigate(getEventEditRoute(event.id))}
+                          className="flex-1 gap-2"
+                        >
+                          <Edit className="h-4 w-4" />
+                          Edit
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="flex-1 gap-2 text-destructive border-destructive/30 hover:bg-destructive/10">
+                              <Trash2 className="h-4 w-4" />
+                              Delete
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="mx-4 max-w-[calc(100vw-2rem)]">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Delete Event</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to delete "{event.title}"? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+                              <AlertDialogCancel className="w-full sm:w-auto">Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(event.id, event.title)}
+                                className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                    </div>
+                  </Card>
+                ))
+              )}
             </div>
           </CardContent>
         </Card>
