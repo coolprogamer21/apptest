@@ -22,10 +22,8 @@ export const Layout = ({
         <div className="max-w-screen-xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <HamburgerMenu isAdmin={isPastor} />
-            {title ? (
+            {title && (
               <h1 className="text-xl font-bold text-foreground">{title}</h1>
-            ) : (
-              <h1 className="text-xl font-bold text-primary">Williamsport AG</h1>
             )}
           </div>
         </div>
