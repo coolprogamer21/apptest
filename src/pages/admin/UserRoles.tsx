@@ -29,7 +29,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import { Users, Search, Shield, User } from "lucide-react";
+import { Users, Search, Shield } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
@@ -39,9 +40,20 @@ interface UserWithRole {
   id: string;
   email: string | null;
   full_name: string | null;
+  avatar_url: string | null;
   role: "pastor" | "member";
   role_id: string;
 }
+
+const getInitials = (name: string | null | undefined): string => {
+  if (!name) return "U";
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+};
 
 export default function UserRoles() {
   const { user: currentUser } = useAuth();
@@ -63,7 +75,7 @@ export default function UserRoles() {
       // Fetch profiles with their roles
       const { data: profiles, error: profilesError } = await supabase
         .from("profiles")
-        .select("id, email, full_name");
+        .select("id, email, full_name, avatar_url");
 
       if (profilesError) throw profilesError;
 
@@ -80,6 +92,7 @@ export default function UserRoles() {
           id: profile.id,
           email: profile.email,
           full_name: profile.full_name,
+          avatar_url: profile.avatar_url,
           role: (userRole?.role as "pastor" | "member") || "member",
           role_id: userRole?.id || "",
         };
@@ -197,7 +210,7 @@ export default function UserRoles() {
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-full bg-muted">
-                  <User className="h-5 w-5 text-muted-foreground" />
+                  <Users className="h-5 w-5 text-muted-foreground" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{memberCount}</p>
@@ -243,8 +256,16 @@ export default function UserRoles() {
                 <TableBody>
                   {filteredUsers.map((user) => (
                     <TableRow key={user.id}>
-                      <TableCell className="font-medium">
-                        {user.full_name || "—"}
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.avatar_url || undefined} alt={user.full_name || "User"} />
+                            <AvatarFallback className="text-xs bg-primary/10 text-primary">
+                              {getInitials(user.full_name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium">{user.full_name || "—"}</span>
+                        </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {user.email || "—"}
@@ -291,19 +312,27 @@ export default function UserRoles() {
               {filteredUsers.map((user) => (
                 <Card key={user.id} className="p-4">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">
-                        {user.full_name || "Unknown"}
-                      </p>
-                      <p className="text-sm text-muted-foreground truncate">
-                        {user.email || "No email"}
-                      </p>
-                      <Badge
-                        variant={user.role === "pastor" ? "default" : "secondary"}
-                        className="mt-2"
-                      >
-                        {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-                      </Badge>
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <Avatar className="h-10 w-10 shrink-0">
+                        <AvatarImage src={user.avatar_url || undefined} alt={user.full_name || "User"} />
+                        <AvatarFallback className="bg-primary/10 text-primary">
+                          {getInitials(user.full_name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate">
+                          {user.full_name || "Unknown"}
+                        </p>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {user.email || "No email"}
+                        </p>
+                        <Badge
+                          variant={user.role === "pastor" ? "default" : "secondary"}
+                          className="mt-2"
+                        >
+                          {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                        </Badge>
+                      </div>
                     </div>
                     <Select
                       value={user.role}
