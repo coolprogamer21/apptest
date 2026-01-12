@@ -1,4 +1,4 @@
-import { Menu, Settings, Shield, Home, User, Users } from "lucide-react";
+import { Menu, Settings, Shield, Home, Users } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -37,30 +37,30 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Menu className="h-6 w-6" />
+        <Button variant="ghost" size="icon" className="h-9 w-9 sm:h-10 sm:w-10">
+          <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[280px]">
-        <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
+      <SheetContent side="left" className="w-[260px] sm:w-[280px] p-4 sm:p-6">
+        <SheetHeader className="pb-2">
+          <SheetTitle className="text-left text-lg">Menu</SheetTitle>
         </SheetHeader>
         
         {/* User Profile Section */}
-        <div className="mt-4 mb-4">
+        <div className="mt-3 mb-4">
           {profileLoading || roleLoading ? (
-            <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-muted/50">
-              <Skeleton className="h-10 w-10 rounded-full" />
-              <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-3 w-16" />
+            <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg bg-muted/50">
+              <Skeleton className="h-9 w-9 rounded-full" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-3 w-14" />
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-muted/50">
-              <Avatar className="h-10 w-10">
+            <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg bg-muted/50">
+              <Avatar className="h-9 w-9 sm:h-10 sm:w-10">
                 <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || "User"} />
-                <AvatarFallback className="bg-primary/10 text-primary">
+                <AvatarFallback className="bg-primary/10 text-primary text-sm">
                   {getInitials(profile?.full_name)}
                 </AvatarFallback>
               </Avatar>
@@ -69,7 +69,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
                   {profile?.full_name || "User"}
                 </p>
                 {role && (
-                  <Badge variant={role === "pastor" ? "default" : "secondary"} className="text-xs mt-1">
+                  <Badge variant={role === "pastor" ? "default" : "secondary"} className="text-[10px] mt-1 h-5">
                     {role.charAt(0).toUpperCase() + role.slice(1)}
                   </Badge>
                 )}
@@ -80,43 +80,48 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
         
         <Separator />
         
-        <div className="flex flex-col gap-4 mt-6">
+        <div className="flex flex-col gap-1 mt-4">
           <NavLink
             to={ROUTES.HOME}
-            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
+            activeClassName="bg-accent"
           >
-            <Home className="h-5 w-5" />
-            <span className="font-medium">Home</span>
+            <Home className="h-4 w-4 sm:h-5 sm:w-5" />
+            <span className="font-medium text-sm">Home</span>
           </NavLink>
           
           {isAdmin && (
             <>
-              <Separator />
+              <Separator className="my-2" />
+              <p className="px-3 text-xs text-muted-foreground font-medium mb-1">Admin</p>
               <NavLink
                 to={ROUTES.ADMIN_EVENTS}
-                className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
+                activeClassName="bg-accent"
               >
-                <Shield className="h-5 w-5" />
-                <span className="font-medium">Manage Events</span>
+                <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="font-medium text-sm">Manage Events</span>
               </NavLink>
               <NavLink
                 to={ROUTES.ADMIN_USER_ROLES}
-                className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
+                activeClassName="bg-accent"
               >
-                <Users className="h-5 w-5" />
-                <span className="font-medium">Manage Users</span>
+                <Users className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="font-medium text-sm">Manage Users</span>
               </NavLink>
             </>
           )}
           
-          <Separator />
+          <Separator className="my-2" />
           
           <NavLink
             to={ROUTES.PROFILE}
-            className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
+            activeClassName="bg-accent"
           >
-            <Settings className="h-5 w-5" />
-            <span>Settings</span>
+            <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
+            <span className="text-sm">Settings</span>
           </NavLink>
         </div>
       </SheetContent>

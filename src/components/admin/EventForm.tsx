@@ -83,35 +83,35 @@ export function EventForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
         <FormField
           control={form.control}
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Event Title</FormLabel>
+              <FormLabel className="text-sm">Event Title</FormLabel>
               <FormControl>
-                <Input placeholder="Sunday Service" {...field} />
+                <Input placeholder="Sunday Service" className="h-11" {...field} />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="date"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Date</FormLabel>
+                <FormLabel className="text-sm">Date</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant="outline"
                         className={cn(
-                          "w-full pl-3 text-left font-normal",
+                          "w-full pl-3 text-left font-normal h-11",
                           !field.value && "text-muted-foreground"
                         )}
                       >
@@ -135,7 +135,7 @@ export function EventForm({
                     />
                   </PopoverContent>
                 </Popover>
-                <FormMessage />
+                <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
@@ -145,11 +145,11 @@ export function EventForm({
             name="time"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Time</FormLabel>
+                <FormLabel className="text-sm">Time</FormLabel>
                 <FormControl>
-                  <Input type="time" {...field} />
+                  <Input type="time" className="h-11" {...field} />
                 </FormControl>
-                <FormMessage />
+                <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
@@ -160,25 +160,25 @@ export function EventForm({
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel className="text-sm">Location</FormLabel>
               <FormControl>
-                <Input placeholder="Main Sanctuary" {...field} />
+                <Input placeholder="Main Sanctuary" className="h-11" {...field} />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="category"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category</FormLabel>
+                <FormLabel className="text-sm">Category</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger className="h-11">
                       <SelectValue placeholder="Select a category" />
                     </SelectTrigger>
                   </FormControl>
@@ -190,7 +190,7 @@ export function EventForm({
                     <SelectItem value="Outreach">Outreach</SelectItem>
                   </SelectContent>
                 </Select>
-                <FormMessage />
+                <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
@@ -200,11 +200,11 @@ export function EventForm({
             name="attendeeCount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Expected Attendance (Optional)</FormLabel>
+                <FormLabel className="text-sm">Expected Attendance (Optional)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="100" {...field} />
+                  <Input type="number" placeholder="100" className="h-11" {...field} />
                 </FormControl>
-                <FormMessage />
+                <FormMessage className="text-xs" />
               </FormItem>
             )}
           />
@@ -215,30 +215,30 @@ export function EventForm({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel className="text-sm">Description</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Describe the event..."
-                  className="min-h-[120px]"
+                  className="min-h-[100px] sm:min-h-[120px] text-sm"
                   {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
 
         {/* Recurrence Section */}
-        <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+        <div className="border rounded-lg p-3 sm:p-4 space-y-4 bg-muted/30">
           <FormField
             control={form.control}
             name="isRecurring"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between">
-                <div className="space-y-0.5">
-                  <FormLabel>Recurring Event</FormLabel>
-                  <FormDescription>
-                    Automatically repeat this event on a schedule
+              <FormItem className="flex flex-row items-center justify-between gap-3">
+                <div className="space-y-0.5 flex-1">
+                  <FormLabel className="text-sm">Recurring Event</FormLabel>
+                  <FormDescription className="text-xs">
+                    Automatically repeat this event
                   </FormDescription>
                 </div>
                 <FormControl>
@@ -252,16 +252,16 @@ export function EventForm({
           />
 
           {isRecurring && (
-            <div className="grid gap-4 md:grid-cols-2 pt-2">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 pt-2">
               <FormField
                 control={form.control}
                 name="recurrencePattern"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Repeat Pattern</FormLabel>
+                    <FormLabel className="text-sm">Repeat Pattern</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11">
                           <SelectValue placeholder="Select frequency" />
                         </SelectTrigger>
                       </FormControl>
@@ -273,7 +273,7 @@ export function EventForm({
                         <SelectItem value="yearly">Yearly</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -283,14 +283,14 @@ export function EventForm({
                 name="recurrenceEndDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>End Date (Optional)</FormLabel>
+                    <FormLabel className="text-sm">End Date (Optional)</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full pl-3 text-left font-normal",
+                              "w-full pl-3 text-left font-normal h-11",
                               !field.value && "text-muted-foreground"
                             )}
                           >
@@ -314,7 +314,7 @@ export function EventForm({
                         />
                       </PopoverContent>
                     </Popover>
-                    <FormMessage />
+                    <FormMessage className="text-xs" />
                   </FormItem>
                 )}
               />
@@ -322,11 +322,11 @@ export function EventForm({
           )}
         </div>
 
-        <div className="flex gap-4 justify-end">
-          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-4 sm:justify-end pt-2">
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting} className="w-full sm:w-auto h-11">
             Cancel
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto h-11">
             {isSubmitting ? "Saving..." : submitLabel}
           </Button>
         </div>

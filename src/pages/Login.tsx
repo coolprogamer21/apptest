@@ -80,47 +80,87 @@ export default function Login() {
   if (authLoading) return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner size="lg" /></div>;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4">
-      <Card className="w-full max-w-md animate-fade-in">
-        <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-2xl font-bold text-primary">Williamsport AG</CardTitle>
-          <CardDescription>Church congregation management</CardDescription>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4 py-8">
+      <Card className="w-full max-w-md animate-fade-in shadow-lg">
+        <CardHeader className="text-center space-y-1 pb-4 sm:pb-6">
+          <CardTitle className="text-xl sm:text-2xl font-bold text-primary">Williamsport AG</CardTitle>
+          <CardDescription className="text-sm">Church congregation management</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 sm:px-6 pb-6">
           <Tabs defaultValue="login">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="login">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-4 h-10 sm:h-11">
+              <TabsTrigger value="login" className="text-sm sm:text-base">Sign In</TabsTrigger>
+              <TabsTrigger value="signup" className="text-sm sm:text-base">Sign Up</TabsTrigger>
             </TabsList>
             <TabsContent value="login">
               <Form {...loginForm}>
                 <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
                   <FormField control={loginForm.control} name="email" render={({ field }) => (
-                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
                   <FormField control={loginForm.control} name="password" render={({ field }) => (
-                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
-                  <Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? <LoadingSpinner size="sm" /> : "Sign In"}</Button>
+                  <Button type="submit" className="w-full h-11 text-sm sm:text-base" disabled={isLoading}>
+                    {isLoading ? <LoadingSpinner size="sm" /> : "Sign In"}
+                  </Button>
                 </form>
               </Form>
             </TabsContent>
             <TabsContent value="signup">
               <Form {...signupForm}>
-                <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-4">
+                <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-3 sm:space-y-4">
                   <FormField control={signupForm.control} name="fullName" render={({ field }) => (
-                    <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Full Name</FormLabel>
+                      <FormControl>
+                        <Input className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
                   <FormField control={signupForm.control} name="email" render={({ field }) => (
-                    <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Email</FormLabel>
+                      <FormControl>
+                        <Input type="email" className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
                   <FormField control={signupForm.control} name="password" render={({ field }) => (
-                    <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
                   <FormField control={signupForm.control} name="confirmPassword" render={({ field }) => (
-                    <FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" {...field} disabled={isLoading} /></FormControl><FormMessage /></FormItem>
+                    <FormItem>
+                      <FormLabel className="text-sm">Confirm Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" className="h-11" {...field} disabled={isLoading} />
+                      </FormControl>
+                      <FormMessage className="text-xs" />
+                    </FormItem>
                   )} />
-                  <Button type="submit" className="w-full" disabled={isLoading}>{isLoading ? <LoadingSpinner size="sm" /> : "Create Account"}</Button>
+                  <Button type="submit" className="w-full h-11 text-sm sm:text-base" disabled={isLoading}>
+                    {isLoading ? <LoadingSpinner size="sm" /> : "Create Account"}
+                  </Button>
                 </form>
               </Form>
             </TabsContent>
