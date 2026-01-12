@@ -3,12 +3,39 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-api-key",
 };
+
+// Validate API key for internal/cron use
+function validateApiKey(req: Request): boolean {
+  const apiKey = req.headers.get("x-api-key");
+  const expectedKey = Deno.env.get("PUSH_NOTIFICATION_API_KEY");
+  
+  if (!expectedKey) {
+    console.error("PUSH_NOTIFICATION_API_KEY secret is not configured");
+    return false;
+  }
+  
+  return apiKey === expectedKey;
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Authenticate the request using API key
+  console.log("Recurring events generation request received");
+  
+  if (!validateApiKey(req)) {
+    console.warn("Unauthorized recurring events generation request");
+    return new Response(
+      JSON.stringify({ error: "Unauthorized" }),
+      { 
+        status: 401, 
+        headers: { ...corsHeaders, "Content-Type": "application/json" } 
+      }
+    );
   }
 
   try {
