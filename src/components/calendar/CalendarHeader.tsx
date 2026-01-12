@@ -31,40 +31,51 @@ export const CalendarHeader = ({
       case "week":
         return format(currentDate, "MMM d, yyyy");
       case "day":
-        return format(currentDate, "EEEE, MMM d, yyyy");
+        return format(currentDate, "EEE, MMM d");
     }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={onPrevious}>
+    <div className="space-y-3">
+      {/* Date display at top on mobile for prominence */}
+      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center sm:text-left">
+        {getDateDisplay()}
+      </h2>
+
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        {/* Navigation controls */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Button variant="outline" size="icon" onClick={onPrevious} className="h-9 w-9">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" onClick={onToday}>
+          <Button variant="outline" onClick={onToday} className="h-9 px-3 text-sm">
             Today
           </Button>
-          <Button variant="outline" size="icon" onClick={onNext}>
+          <Button variant="outline" size="icon" onClick={onNext} className="h-9 w-9">
             <ChevronRight className="h-4 w-4" />
           </Button>
           {onRefresh && (
-            <Button variant="ghost" size="icon" onClick={onRefresh}>
+            <Button variant="ghost" size="icon" onClick={onRefresh} className="h-9 w-9">
               <RefreshCw className="h-4 w-4" />
             </Button>
           )}
         </div>
 
+        {/* View switcher tabs */}
         <Tabs value={view} onValueChange={(v) => onViewChange(v as CalendarView)}>
-          <TabsList>
-            <TabsTrigger value="month">Month</TabsTrigger>
-            <TabsTrigger value="week">Week</TabsTrigger>
-            <TabsTrigger value="day">Day</TabsTrigger>
+          <TabsList className="h-9">
+            <TabsTrigger value="month" className="text-xs sm:text-sm px-2 sm:px-3">
+              Month
+            </TabsTrigger>
+            <TabsTrigger value="week" className="text-xs sm:text-sm px-2 sm:px-3">
+              Week
+            </TabsTrigger>
+            <TabsTrigger value="day" className="text-xs sm:text-sm px-2 sm:px-3">
+              Day
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
-
-      <h2 className="text-3xl font-bold">{getDateDisplay()}</h2>
     </div>
   );
 };
