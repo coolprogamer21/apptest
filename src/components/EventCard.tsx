@@ -17,30 +17,30 @@ export const EventCard = ({ event }: EventCardProps) => {
 
   return (
     <Card 
-      className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
+      className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
       onClick={() => navigate(getEventRoute(id))}
     >
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-lg font-semibold">{title}</CardTitle>
-          <Badge variant="secondary" className="shrink-0">{category}</Badge>
+          <CardTitle className="text-base sm:text-lg font-semibold line-clamp-2">{title}</CardTitle>
+          <Badge variant="secondary" className="shrink-0 text-[10px] sm:text-xs h-5 sm:h-6">{category}</Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-2">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Calendar className="h-4 w-4" />
-          <span>{format(new Date(date), "EEEE, MMMM d, yyyy")}</span>
+      <CardContent className="space-y-1.5 sm:space-y-2 px-3 sm:px-6 pb-3 sm:pb-6">
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+          <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span className="truncate">{format(new Date(date), "EEE, MMM d, yyyy")}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+          <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
           <span>{formatTime12Hour(time)}</span>
         </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MapPin className="h-4 w-4" />
-          <span>{location}</span>
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+          <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span className="truncate">{location}</span>
         </div>
         {description && (
-          <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
+          <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mt-1.5 sm:mt-2">
             {description}
           </p>
         )}

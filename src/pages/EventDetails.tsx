@@ -43,24 +43,24 @@ export default function EventDetails() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => navigate(-1)}
-          className="gap-2"
+          className="gap-2 -ml-2 h-10"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
         </Button>
 
         <Card className="animate-fade-in">
-          <CardHeader>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <CardTitle className="text-3xl">{event.title}</CardTitle>
+          <CardHeader className="pb-3 sm:pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+              <div className="flex-1 min-w-0">
+                <CardTitle className="text-xl sm:text-3xl leading-tight">{event.title}</CardTitle>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge variant="secondary" className="text-base px-3 py-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary" className="text-xs sm:text-base px-2 sm:px-3 py-0.5 sm:py-1">
                   {event.category}
                 </Badge>
                 {isPastor && (
@@ -68,51 +68,51 @@ export default function EventDetails() {
                     variant="outline"
                     size="sm"
                     onClick={() => navigate(getEventEditRoute(event.id))}
-                    className="gap-2"
+                    className="gap-1.5 h-8 sm:h-9"
                   >
-                    <Edit className="h-4 w-4" />
-                    Edit
+                    <Edit className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="text-xs sm:text-sm">Edit</span>
                   </Button>
                 )}
               </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <div className="font-medium">Date</div>
-                  <div className="text-muted-foreground">
-                    {format(new Date(event.date), "EEEE, MMMM d, yyyy")}
+          <CardContent className="space-y-4 sm:space-y-6">
+            <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
+              <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                <Calendar className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-medium text-sm">Date</div>
+                  <div className="text-muted-foreground text-sm">
+                    {format(new Date(event.date), "EEE, MMM d, yyyy")}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <Clock className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <div className="font-medium">Time</div>
-                  <div className="text-muted-foreground">
+              <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                <Clock className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-medium text-sm">Time</div>
+                  <div className="text-muted-foreground text-sm">
                     {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 text-primary mt-0.5" />
-                <div>
-                  <div className="font-medium">Location</div>
-                  <div className="text-muted-foreground">{event.location}</div>
+              <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                <MapPin className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-medium text-sm">Location</div>
+                  <div className="text-muted-foreground text-sm break-words">{event.location}</div>
                 </div>
               </div>
 
               {event.attendee_count && (
-                <div className="flex items-start gap-3">
-                  <Users className="h-5 w-5 text-primary mt-0.5" />
-                  <div>
-                    <div className="font-medium">Expected Attendance</div>
-                    <div className="text-muted-foreground">
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
+                  <Users className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-medium text-sm">Expected Attendance</div>
+                    <div className="text-muted-foreground text-sm">
                       {event.attendee_count} people
                     </div>
                   </div>
@@ -120,9 +120,9 @@ export default function EventDetails() {
               )}
             </div>
 
-            <div className="pt-4 border-t">
-              <h3 className="font-semibold text-lg mb-2">About This Event</h3>
-              <p className="text-muted-foreground leading-relaxed">
+            <div className="pt-3 sm:pt-4 border-t">
+              <h3 className="font-semibold text-base sm:text-lg mb-2">About This Event</h3>
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
                 {event.description}
               </p>
             </div>

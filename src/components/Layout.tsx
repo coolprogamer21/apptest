@@ -18,12 +18,12 @@ export const Layout = ({
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
-        <div className="max-w-screen-xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+        <div className="max-w-screen-xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <HamburgerMenu isAdmin={isPastor} />
             {title && (
-              <h1 className="text-xl font-bold text-foreground">{title}</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-foreground truncate">{title}</h1>
             )}
           </div>
         </div>

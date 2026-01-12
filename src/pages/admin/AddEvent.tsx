@@ -46,14 +46,14 @@ export default function AddEvent() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <h1 className="text-3xl font-bold">Add New Event</h1>
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <h1 className="text-2xl sm:text-3xl font-bold">Add New Event</h1>
 
         <Card className="animate-fade-in">
-          <CardHeader>
-            <CardTitle>Event Details</CardTitle>
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="text-lg sm:text-xl">Event Details</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <EventForm
               onSubmit={handleSubmit}
               onCancel={handleCancel}
