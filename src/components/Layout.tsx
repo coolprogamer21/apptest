@@ -18,7 +18,7 @@ export const Layout = ({
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80">
         <div className="max-w-screen-xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <HamburgerMenu isAdmin={isPastor} />
@@ -29,8 +29,8 @@ export const Layout = ({
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className={showBottomNav ? "pb-20" : "pb-6"}>
+      {/* Main Content - extra padding for floating pill nav */}
+      <main className={showBottomNav ? "pb-24 sm:pb-28" : "pb-6"}>
         {children}
       </main>
 

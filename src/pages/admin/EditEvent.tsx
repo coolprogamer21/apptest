@@ -119,16 +119,16 @@ export default function EditEvent() {
                 {isDeleting ? "Deleting..." : "Delete Event"}
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="max-w-[90vw] sm:max-w-lg mx-4">
+            <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete Event</AlertDialogTitle>
                 <AlertDialogDescription>
                   Are you sure you want to delete "{event.title}"? This action cannot be undone and all attendees will be notified.
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-                <AlertDialogCancel className="w-full sm:w-auto">Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              <AlertDialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                <AlertDialogCancel className="w-full sm:w-auto h-11">Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} className="w-full sm:w-auto h-11 bg-destructive text-destructive-foreground hover:bg-destructive/90">
                   Delete
                 </AlertDialogAction>
               </AlertDialogFooter>
