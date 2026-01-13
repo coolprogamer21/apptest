@@ -5,6 +5,7 @@ import { CalendarGrid } from "@/components/calendar/CalendarGrid";
 import { WeekView } from "@/components/calendar/WeekView";
 import { DayView } from "@/components/calendar/DayView";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { PageTransition } from "@/components/PageTransition";
 import { addMonths, addWeeks, addDays, subMonths, subWeeks, subDays } from "date-fns";
 import { useEvents } from "@/hooks/useEvents";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
@@ -62,8 +63,9 @@ export default function Calendar() {
 
   return (
     <Layout title="Calendar">
-      <PullToRefresh onRefresh={handleRefresh} className="h-full">
-        <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <PageTransition>
+        <PullToRefresh onRefresh={handleRefresh} className="h-full">
+          <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
           <div className="animate-fade-in">
             <CalendarHeader
               currentDate={currentDate}
@@ -100,8 +102,9 @@ export default function Calendar() {
               />
             )}
           </div>
-        </div>
-      </PullToRefresh>
+          </div>
+        </PullToRefresh>
+      </PageTransition>
     </Layout>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -89,7 +90,8 @@ export default function AdminEvents() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <PageTransition>
+        <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         {/* Header - stacks on mobile */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h1 className="text-2xl md:text-3xl font-bold">Event Management</h1>
@@ -278,7 +280,8 @@ export default function AdminEvents() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }

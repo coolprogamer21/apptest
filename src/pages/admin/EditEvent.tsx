@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EventForm, EventFormValues } from "@/components/admin/EventForm";
@@ -109,7 +110,8 @@ export default function EditEvent() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <PageTransition>
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h1 className="text-2xl sm:text-3xl font-bold">Edit Event</h1>
           <AlertDialog>
@@ -150,7 +152,8 @@ export default function EditEvent() {
             />
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }

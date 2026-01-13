@@ -41,7 +41,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[260px] sm:w-[280px] p-4 sm:p-6">
+      <SheetContent side="left" className="w-[260px] sm:w-[280px] p-4 sm:p-6 rounded-r-2xl">
         <SheetHeader className="pb-2">
           <SheetTitle className="text-left text-lg">Menu</SheetTitle>
         </SheetHeader>

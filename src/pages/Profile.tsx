@@ -1,4 +1,5 @@
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,7 +134,8 @@ export default function Profile() {
 
   return (
     <Layout title="Profile">
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <PageTransition>
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* User Info Card */}
         <Card className="animate-fade-in">
           <CardHeader className="pb-3 sm:pb-6">
@@ -387,7 +389,8 @@ export default function Profile() {
             </AlertDialog>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }
