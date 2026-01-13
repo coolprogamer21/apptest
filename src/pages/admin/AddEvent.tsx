@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EventForm, EventFormValues } from "@/components/admin/EventForm";
 import { ROUTES } from "@/lib/routes";
@@ -46,7 +47,8 @@ export default function AddEvent() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <PageTransition>
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <h1 className="text-2xl sm:text-3xl font-bold">Add New Event</h1>
 
         <Card className="animate-fade-in">
@@ -62,7 +64,8 @@ export default function AddEvent() {
             />
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }

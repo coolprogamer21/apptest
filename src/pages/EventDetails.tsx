@@ -1,5 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +44,8 @@ export default function EventDetails() {
 
   return (
     <Layout showBottomNav={false}>
-      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <PageTransition>
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
           onClick={() => navigate(-1)}
@@ -128,7 +130,8 @@ export default function EventDetails() {
             </div>
           </CardContent>
         </Card>
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }

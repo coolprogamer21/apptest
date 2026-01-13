@@ -1,4 +1,5 @@
 import { Layout } from "@/components/Layout";
+import { PageTransition } from "@/components/PageTransition";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +82,8 @@ export default function Notifications() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <PageTransition>
+        <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold">Notifications</h1>
@@ -214,7 +216,8 @@ export default function Notifications() {
             </CardContent>
           </Card>
         )}
-      </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }
