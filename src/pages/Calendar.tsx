@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Layout } from "@/components/Layout";
 import { CalendarHeader, CalendarView } from "@/components/calendar/CalendarHeader";
 import { CalendarGrid } from "@/components/calendar/CalendarGrid";
 import { WeekView } from "@/components/calendar/WeekView";
 import { DayView } from "@/components/calendar/DayView";
+import { PullToRefresh } from "@/components/PullToRefresh";
 import { addMonths, addWeeks, addDays, subMonths, subWeeks, subDays } from "date-fns";
 import { useEvents } from "@/hooks/useEvents";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
@@ -47,9 +48,9 @@ export default function Calendar() {
     setSelectedDate(new Date());
   };
 
-  const handleRefresh = () => {
-    refetch();
-  };
+  const handleRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   if (loading) {
     return (
@@ -61,42 +62,46 @@ export default function Calendar() {
 
   return (
     <Layout title="Calendar">
-      <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
-        <CalendarHeader
-          currentDate={currentDate}
-          view={view}
-          onViewChange={setView}
-          onPrevious={handlePrevious}
-          onNext={handleNext}
-          onToday={handleToday}
-          onRefresh={handleRefresh}
-        />
+      <PullToRefresh onRefresh={handleRefresh} className="h-full">
+        <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+          <div className="animate-fade-in">
+            <CalendarHeader
+              currentDate={currentDate}
+              view={view}
+              onViewChange={setView}
+              onPrevious={handlePrevious}
+              onNext={handleNext}
+              onToday={handleToday}
+              onRefresh={handleRefresh}
+            />
+          </div>
 
-        <div className="animate-fade-in">
-          {view === "month" && (
-            <CalendarGrid
-              currentDate={currentDate}
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-              events={events}
-            />
-          )}
-          {view === "week" && (
-            <WeekView
-              currentDate={currentDate}
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-              events={events}
-            />
-          )}
-          {view === "day" && (
-            <DayView
-              currentDate={currentDate}
-              events={events}
-            />
-          )}
+          <div className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            {view === "month" && (
+              <CalendarGrid
+                currentDate={currentDate}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+                events={events}
+              />
+            )}
+            {view === "week" && (
+              <WeekView
+                currentDate={currentDate}
+                selectedDate={selectedDate}
+                onSelectDate={setSelectedDate}
+                events={events}
+              />
+            )}
+            {view === "day" && (
+              <DayView
+                currentDate={currentDate}
+                events={events}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </PullToRefresh>
     </Layout>
   );
 }
