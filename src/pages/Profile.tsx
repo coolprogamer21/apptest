@@ -10,10 +10,11 @@ import { useProfile } from "@/hooks/useProfile";
 import { useNotificationPreferences } from "@/hooks/useNotificationPreferences";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useRole } from "@/hooks/useRole";
+import { useTheme } from "@/hooks/useTheme";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { LogOut, Bell, BellOff, Save, User, Shield, Camera } from "lucide-react";
+import { LogOut, Bell, BellOff, Save, User, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -27,6 +28,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/lib/routes";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +46,7 @@ export default function Profile() {
   const { preferences, loading: prefsLoading, updatePreferences } = useNotificationPreferences();
   const { permission, isSubscribed, subscribe, unsubscribe, loading: pushLoading } = usePushNotifications();
   const { role } = useRole();
+  const { theme, setTheme } = useTheme();
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [updating, setUpdating] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -354,6 +363,54 @@ export default function Profile() {
                 checked={preferences?.event_reminder || false}
                 onCheckedChange={(checked) => handleNotificationToggle('event_reminder', checked)}
               />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Appearance Card */}
+        <Card className="animate-fade-in">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+              <Sun className="h-4 w-4 sm:h-5 sm:w-5" />
+              Appearance
+            </CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
+              Customize how the app looks
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 px-3 sm:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <Label className="flex-1">
+                <span className="text-sm font-medium">Theme</span>
+                <p className="text-xs text-muted-foreground font-normal mt-0.5">
+                  Choose your preferred color scheme
+                </p>
+              </Label>
+              <Select value={theme} onValueChange={(value: "light" | "dark" | "system") => setTheme(value)}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="light">
+                    <span className="flex items-center gap-2">
+                      <Sun className="h-4 w-4" />
+                      Light
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="dark">
+                    <span className="flex items-center gap-2">
+                      <Moon className="h-4 w-4" />
+                      Dark
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="system">
+                    <span className="flex items-center gap-2">
+                      <Monitor className="h-4 w-4" />
+                      System
+                    </span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </CardContent>
         </Card>
