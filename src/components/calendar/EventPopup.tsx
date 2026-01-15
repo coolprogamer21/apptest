@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useHaptics } from "@/hooks/useHaptics";
 
 interface EventPopupProps {
   date: Date | null;
@@ -23,12 +24,19 @@ interface EventPopupProps {
 
 export function EventPopup({ date, events, open, onOpenChange }: EventPopupProps) {
   const navigate = useNavigate();
+  const { impactFeedback, selectionFeedback } = useHaptics();
 
   if (!date) return null;
 
   const handleEventClick = (eventId: string) => {
+    impactFeedback("light");
     onOpenChange(false);
     navigate(getEventRoute(eventId));
+  };
+
+  const handleClose = () => {
+    selectionFeedback();
+    onOpenChange(false);
   };
 
   return (
@@ -85,7 +93,7 @@ export function EventPopup({ date, events, open, onOpenChange }: EventPopupProps
           <Button 
             variant="outline" 
             className="w-full" 
-            onClick={() => onOpenChange(false)}
+            onClick={handleClose}
           >
             Close
           </Button>

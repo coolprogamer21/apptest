@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
+import { useHaptics } from "@/hooks/useHaptics";
 
 export type CalendarView = "month" | "week" | "day";
 
@@ -24,6 +25,8 @@ export const CalendarHeader = ({
   onToday,
   onRefresh
 }: CalendarHeaderProps) => {
+  const { impactFeedback, selectionFeedback } = useHaptics();
+
   const getDateDisplay = () => {
     switch (view) {
       case "month":
@@ -33,6 +36,31 @@ export const CalendarHeader = ({
       case "day":
         return format(currentDate, "EEE, MMM d");
     }
+  };
+
+  const handlePrevious = () => {
+    impactFeedback("light");
+    onPrevious();
+  };
+
+  const handleNext = () => {
+    impactFeedback("light");
+    onNext();
+  };
+
+  const handleToday = () => {
+    impactFeedback("medium");
+    onToday();
+  };
+
+  const handleRefresh = () => {
+    impactFeedback("light");
+    onRefresh?.();
+  };
+
+  const handleViewChange = (v: string) => {
+    selectionFeedback();
+    onViewChange(v as CalendarView);
   };
 
   return (
@@ -45,24 +73,24 @@ export const CalendarHeader = ({
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         {/* Navigation controls */}
         <div className="flex items-center gap-1 sm:gap-2">
-          <Button variant="outline" size="icon" onClick={onPrevious} className="h-9 w-9">
+          <Button variant="outline" size="icon" onClick={handlePrevious} className="h-9 w-9">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" onClick={onToday} className="h-9 px-3 text-sm">
+          <Button variant="outline" onClick={handleToday} className="h-9 px-3 text-sm">
             Today
           </Button>
-          <Button variant="outline" size="icon" onClick={onNext} className="h-9 w-9">
+          <Button variant="outline" size="icon" onClick={handleNext} className="h-9 w-9">
             <ChevronRight className="h-4 w-4" />
           </Button>
           {onRefresh && (
-            <Button variant="ghost" size="icon" onClick={onRefresh} className="h-9 w-9">
+            <Button variant="ghost" size="icon" onClick={handleRefresh} className="h-9 w-9">
               <RefreshCw className="h-4 w-4" />
             </Button>
           )}
         </div>
 
         {/* View switcher tabs */}
-        <Tabs value={view} onValueChange={(v) => onViewChange(v as CalendarView)}>
+        <Tabs value={view} onValueChange={handleViewChange}>
           <TabsList className="h-9">
             <TabsTrigger value="month" className="text-xs sm:text-sm px-2 sm:px-3">
               Month

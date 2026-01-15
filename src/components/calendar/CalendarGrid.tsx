@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Event } from "@/hooks/useEvents";
 import { formatTime12Hour } from "@/lib/formatTime";
 import { EventPopup } from "./EventPopup";
+import { useHaptics } from "@/hooks/useHaptics";
 
 interface CalendarGridProps {
   currentDate: Date;
@@ -16,6 +17,7 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   const [popupDate, setPopupDate] = useState<Date | null>(null);
   const [popupEvents, setPopupEvents] = useState<Event[]>([]);
   const [popupOpen, setPopupOpen] = useState(false);
+  const { impactFeedback, selectionFeedback } = useHaptics();
 
   const monthStart = startOfMonth(currentDate);
   const monthEnd = endOfMonth(currentDate);
@@ -32,8 +34,10 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   };
 
   const handleDayClick = (date: Date, dayEvents: Event[]) => {
+    selectionFeedback();
     onSelectDate(date);
     if (dayEvents.length > 0) {
+      impactFeedback("light");
       setPopupDate(date);
       setPopupEvents(dayEvents);
       setPopupOpen(true);

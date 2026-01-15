@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { getEventRoute } from "@/lib/routes";
 import { Event } from "@/hooks/useEvents";
 import { formatTime12Hour } from "@/lib/formatTime";
+import { useHaptics } from "@/hooks/useHaptics";
 
 interface EventCardProps {
   event: Event;
@@ -14,11 +15,17 @@ interface EventCardProps {
 export const EventCard = ({ event }: EventCardProps) => {
   const { id, title, date, time, location, category, description } = event;
   const navigate = useNavigate();
+  const { impactFeedback } = useHaptics();
+
+  const handleClick = () => {
+    impactFeedback("light");
+    navigate(getEventRoute(id));
+  };
 
   return (
     <Card 
       className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-      onClick={() => navigate(getEventRoute(id))}
+      onClick={handleClick}
     >
       <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
         <div className="flex items-start justify-between gap-2">

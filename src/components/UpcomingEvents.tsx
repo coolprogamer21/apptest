@@ -5,11 +5,18 @@ import { ArrowRight, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/lib/routes";
 import { useEvents } from "@/hooks/useEvents";
+import { useHaptics } from "@/hooks/useHaptics";
 
 export const UpcomingEvents = () => {
   const navigate = useNavigate();
   const { getUpcomingEvents, loading } = useEvents();
+  const { impactFeedback } = useHaptics();
   const upcomingEvents = getUpcomingEvents(3);
+
+  const handleViewAll = () => {
+    impactFeedback("light");
+    navigate(ROUTES.CALENDAR);
+  };
 
   if (loading) return <LoadingSpinner />;
 
@@ -20,7 +27,7 @@ export const UpcomingEvents = () => {
         <Button 
           variant="ghost" 
           size="sm"
-          onClick={() => navigate(ROUTES.CALENDAR)} 
+          onClick={handleViewAll} 
           className="gap-1.5 sm:gap-2 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
         >
           View All <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
