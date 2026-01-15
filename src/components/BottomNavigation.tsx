@@ -2,14 +2,21 @@ import { Home, Calendar, Bell, User } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
+import { useHaptics } from "@/hooks/useHaptics";
 
 export const BottomNavigation = () => {
+  const { impactFeedback } = useHaptics();
+  
   const navItems = [
     { icon: Home, label: "Home", path: ROUTES.HOME },
     { icon: Calendar, label: "Calendar", path: ROUTES.CALENDAR },
     { icon: Bell, label: "Alerts", path: ROUTES.NOTIFICATIONS },
     { icon: User, label: "Profile", path: ROUTES.PROFILE },
   ];
+
+  const handleNavClick = () => {
+    impactFeedback("light");
+  };
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 sm:pb-6 safe-area-inset-bottom animate-slide-in-bottom">
@@ -24,6 +31,7 @@ export const BottomNavigation = () => {
                 "hover:text-primary active:scale-90"
               )}
               activeClassName="text-primary"
+              onClick={handleNavClick}
             >
               {({ isActive }) => (
                 <>

@@ -15,6 +15,7 @@ import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
 import { useProfile } from "@/hooks/useProfile";
 import { useRole } from "@/hooks/useRole";
+import { useHaptics } from "@/hooks/useHaptics";
 
 const getInitials = (name: string | null | undefined): string => {
   if (!name) return "U";
@@ -33,11 +34,21 @@ interface HamburgerMenuProps {
 export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
   const { profile, loading: profileLoading } = useProfile();
   const { role, loading: roleLoading } = useRole();
+  const { impactFeedback } = useHaptics();
+  
+  const handleNavClick = () => {
+    impactFeedback("light");
+  };
   
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9 sm:h-10 sm:w-10">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          className="h-9 w-9 sm:h-10 sm:w-10"
+          onClick={() => impactFeedback("medium")}
+        >
           <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
         </Button>
       </SheetTrigger>
@@ -84,7 +95,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <NavLink
             to={ROUTES.HOME}
             className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-            activeClassName="bg-accent"
+            activeClassName="bg-primary/20 text-primary"
+            onClick={handleNavClick}
           >
             <Home className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="font-medium text-sm">Home</span>
@@ -97,7 +109,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
               <NavLink
                 to={ROUTES.ADMIN_EVENTS}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-                activeClassName="bg-accent"
+                activeClassName="bg-primary/20 text-primary"
+                onClick={handleNavClick}
               >
                 <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span className="font-medium text-sm">Manage Events</span>
@@ -105,7 +118,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
               <NavLink
                 to={ROUTES.ADMIN_USER_ROLES}
                 className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-                activeClassName="bg-accent"
+                activeClassName="bg-primary/20 text-primary"
+                onClick={handleNavClick}
               >
                 <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span className="font-medium text-sm">Manage Users</span>
@@ -118,7 +132,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <NavLink
             to={ROUTES.PROFILE}
             className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-            activeClassName="bg-accent"
+            activeClassName="bg-primary/20 text-primary"
+            onClick={handleNavClick}
           >
             <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="text-sm">Settings</span>
