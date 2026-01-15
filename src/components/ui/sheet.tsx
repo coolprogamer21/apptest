@@ -2,6 +2,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import * as React from "react";
+import { useRef, useCallback } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -49,21 +50,69 @@ const sheetVariants = cva(
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  onSwipeClose?: () => void;
+}
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", className, children, ...props }, ref) => (
-    <SheetPortal>
-      <SheetOverlay />
-      <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
-        {children}
-        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity data-[state=open]:bg-secondary hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  ),
+  ({ side = "right", className, children, onSwipeClose, ...props }, ref) => {
+    const touchStartX = useRef<number>(0);
+    const touchStartY = useRef<number>(0);
+    const contentRef = useRef<HTMLDivElement>(null);
+    
+    const handleTouchStart = useCallback((e: React.TouchEvent) => {
+      touchStartX.current = e.touches[0].clientX;
+      touchStartY.current = e.touches[0].clientY;
+    }, []);
+    
+    const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+      const touchEndX = e.changedTouches[0].clientX;
+      const touchEndY = e.changedTouches[0].clientY;
+      const deltaX = touchEndX - touchStartX.current;
+      const deltaY = touchEndY - touchStartY.current;
+      const threshold = 80;
+      
+      // Only trigger if horizontal swipe is dominant
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > threshold) {
+        if ((side === "left" && deltaX < 0) || (side === "right" && deltaX > 0)) {
+          // Trigger haptic feedback
+          if ("vibrate" in navigator) {
+            navigator.vibrate(10);
+          }
+          // Find and click the close button
+          const closeButton = contentRef.current?.querySelector('[data-sheet-close]') as HTMLElement;
+          closeButton?.click();
+        }
+      }
+    }, [side]);
+    
+    return (
+      <SheetPortal>
+        <SheetOverlay />
+        <SheetPrimitive.Content 
+          ref={(node) => {
+            // Handle both refs
+            if (typeof ref === 'function') ref(node);
+            else if (ref) ref.current = node;
+            (contentRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+          }}
+          className={cn(sheetVariants({ side }), className)} 
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          {...props}
+        >
+          {children}
+          <SheetPrimitive.Close 
+            data-sheet-close
+            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity data-[state=open]:bg-secondary hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </SheetPrimitive.Close>
+        </SheetPrimitive.Content>
+      </SheetPortal>
+    );
+  },
 );
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 

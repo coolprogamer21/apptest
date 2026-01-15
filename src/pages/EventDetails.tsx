@@ -10,6 +10,8 @@ import { getEventEditRoute } from "@/lib/routes";
 import { useEvents } from "@/hooks/useEvents";
 import { useRole } from "@/hooks/useRole";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { RSVPButtons } from "@/components/RSVPButtons";
+import { useHaptics } from "@/hooks/useHaptics";
 import { useEffect, useState } from "react";
 import type { Event } from "@/hooks/useEvents";
 
@@ -18,6 +20,7 @@ export default function EventDetails() {
   const navigate = useNavigate();
   const { getEventById, loading } = useEvents();
   const { isPastor } = useRole();
+  const { impactFeedback } = useHaptics();
   const [event, setEvent] = useState<Event | null>(null);
 
   useEffect(() => {
@@ -48,7 +51,10 @@ export default function EventDetails() {
         <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         <Button
           variant="ghost"
-          onClick={() => navigate(-1)}
+          onClick={() => {
+            impactFeedback("light");
+            navigate(-1);
+          }}
           className="gap-2 -ml-2 h-10"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -69,7 +75,10 @@ export default function EventDetails() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => navigate(getEventEditRoute(event.id))}
+                    onClick={() => {
+                      impactFeedback("light");
+                      navigate(getEventEditRoute(event.id));
+                    }}
                     className="gap-1.5 h-8 sm:h-9"
                   >
                     <Edit className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -127,6 +136,10 @@ export default function EventDetails() {
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
                 {event.description}
               </p>
+            </div>
+
+            <div className="pt-3 sm:pt-4 border-t">
+              <RSVPButtons eventId={event.id} />
             </div>
           </CardContent>
         </Card>
