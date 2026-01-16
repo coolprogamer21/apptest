@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 
 import { NotificationPrompt } from "./components/NotificationPrompt";
 import { OfflineIndicator } from "./components/OfflineIndicator";
+import { DespiaInitializer } from "./components/DespiaInitializer";
 import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -116,6 +117,7 @@ const App = () => (
             </Routes>
             <NotificationPrompt />
             <OfflineIndicator />
+            <DespiaInitializer />
           </TooltipProvider>
         </QueryClientProvider>
       </AuthProvider>
