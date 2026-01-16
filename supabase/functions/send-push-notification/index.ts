@@ -48,11 +48,11 @@ function validateInput(data: any): { valid: boolean; error?: string; data?: Push
   };
 }
 
-// Send notification via OneSignal REST API
+// Send notification via OneSignal REST API using external user IDs
 async function sendOneSignalNotification(
   appId: string,
   apiKey: string,
-  playerIds: string[],
+  externalUserIds: string[],
   title: string,
   message: string,
   data: Record<string, string>
@@ -66,7 +66,7 @@ async function sendOneSignalNotification(
       },
       body: JSON.stringify({
         app_id: appId,
-        include_player_ids: playerIds,
+        include_external_user_ids: externalUserIds,
         headings: { en: title },
         contents: { en: message },
         data: data,
@@ -84,7 +84,7 @@ async function sendOneSignalNotification(
     }
 
     console.log('OneSignal notification sent successfully:', result);
-    return { success: true, sent: result.recipients || playerIds.length };
+    return { success: true, sent: result.recipients || externalUserIds.length };
   } catch (error: any) {
     console.error('Error sending OneSignal notification:', error);
     return { success: false, sent: 0, error: error.message };
@@ -197,24 +197,23 @@ Deno.serve(async (req) => {
 
     console.log(`Sending to ${filteredSubscriptions.length} users after filtering`);
 
-    // Collect OneSignal player IDs
-    const playerIds: string[] = [];
-    for (const sub of filteredSubscriptions) {
-      const subscription = sub.subscription as any;
-      if (subscription?.player_id) {
-        playerIds.push(subscription.player_id);
-      }
-    }
+    // Collect external user IDs (Supabase user IDs)
+    // These are linked to devices via Despia SDK's setonesignalplayerid
+    const externalUserIds: string[] = filteredSubscriptions
+      .map((sub) => sub.user_id)
+      .filter((id): id is string => !!id);
 
-    if (playerIds.length === 0) {
-      console.log('No valid player IDs found');
+    if (externalUserIds.length === 0) {
+      console.log('No valid external user IDs found');
       return new Response(
         JSON.stringify({ success: true, message: 'No valid subscriptions', sent: 0 }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Send notification via OneSignal
+    console.log(`Found ${externalUserIds.length} external user IDs to notify`);
+
+    // Send notification via OneSignal using external user IDs
     const notificationData = {
       event_id,
       type,
@@ -224,7 +223,7 @@ Deno.serve(async (req) => {
     const result = await sendOneSignalNotification(
       oneSignalAppId,
       oneSignalApiKey,
-      playerIds,
+      externalUserIds,
       title,
       message,
       notificationData
@@ -236,7 +235,7 @@ Deno.serve(async (req) => {
       JSON.stringify({
         success: result.success,
         sent: result.sent,
-        total: playerIds.length,
+        total: externalUserIds.length,
         error: result.error,
       }),
       {
