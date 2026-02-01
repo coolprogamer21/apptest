@@ -1,12 +1,13 @@
 // Service Worker for Williamsport AG PWA
-const CACHE_NAME = 'williamsport-ag-v1';
-const RUNTIME_CACHE = 'williamsport-ag-runtime';
-const IMAGE_CACHE = 'williamsport-ag-images';
+// Bump version to invalidate caches on update
+const CACHE_VERSION = 'v2';
+const CACHE_NAME = `williamsport-ag-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `williamsport-ag-runtime-${CACHE_VERSION}`;
+const IMAGE_CACHE = `williamsport-ag-images-${CACHE_VERSION}`;
 
-// Assets to cache on install
+// Assets to cache on install (minimal - let runtime caching handle JS/CSS)
 const PRECACHE_ASSETS = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
@@ -80,25 +81,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Default: cache-first for other requests
+  // Default: network-first for HTML/JS/CSS to ensure updates propagate quickly
+  // Stale-while-revalidate pattern: serve cached, but fetch and update cache
   event.respondWith(
-    caches.match(request)
-      .then(cachedResponse => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-        return fetch(request).then(response => {
-          return caches.open(RUNTIME_CACHE).then(cache => {
-            cache.put(request, response.clone());
-            return response;
-          });
+    fetch(request)
+      .then(response => {
+        // Cache the fresh response
+        const responseClone = response.clone();
+        caches.open(RUNTIME_CACHE).then(cache => {
+          cache.put(request, responseClone);
         });
+        return response;
       })
       .catch(() => {
-        // Return offline page if available
-        if (request.mode === 'navigate') {
-          return caches.match('/index.html');
-        }
+        // Network failed, try cache
+        return caches.match(request).then(cachedResponse => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          // Return offline page for navigation requests
+          if (request.mode === 'navigate') {
+            return caches.match('/');
+          }
+          return new Response('Offline', { status: 503 });
+        });
       })
   );
 });
