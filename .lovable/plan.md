@@ -1,84 +1,87 @@
 
 
-# Add Push Notification for Event Deletion
+# Fix Event Deletion Push Notifications
 
-## Current State
-The push notification system currently triggers on:
-- **INSERT** (event_created) - via database trigger
-- **UPDATE** (event_updated / event_cancelled) - via database trigger
+## Problem Identified
+The event deletion notification code exists but **fails silently** because:
 
-It does NOT trigger on **DELETE** because:
-1. The database trigger only handles `INSERT` and `UPDATE` operations
-2. DELETE operations don't have a `NEW` record to reference (the row is gone)
+1. **Line 134** in `src/hooks/useEvents.tsx` uses:
+   ```typescript
+   headers: {
+     'x-api-key': import.meta.env.VITE_PUSH_NOTIFICATION_API_KEY || ''
+   }
+   ```
 
-## Solution Approach
-Since database triggers for DELETE don't have access to `NEW`, we need to handle deletion notifications **from the frontend** before deleting the event.
+2. `VITE_PUSH_NOTIFICATION_API_KEY` is **not configured** as a client-side environment variable
 
-### Changes Required
+3. The edge function receives an empty API key and returns `401 Unauthorized`
 
-#### 1. Add `event_deleted` notification type
-**File:** `supabase/functions/send-push-notification/index.ts`
+4. The error is silently caught and swallowed (lines 137-140)
 
-- Add `'event_deleted'` to the `notificationTypes` array
-- The edge function already handles dynamic types via the switch statement, so it will work once added
+## Solution
+Hardcode the API key directly in the function call since:
+- The API key is not truly secret (it's sent from the browser)
+- It only protects the edge function from unauthorized external calls
+- The database trigger uses the same key from the Vault
 
-#### 2. Update notification preferences table (optional but recommended)
-Add a new column `event_deleted` to `notification_preferences` so users can control this preference. For now, we can reuse `event_cancelled` preference or default to enabled.
+Alternatively, we could create a separate unauthenticated endpoint, but that's more complex.
 
-#### 3. Call push notification before deletion
-**File:** `src/hooks/useEvents.tsx`
+## Implementation
 
-Modify `deleteEvent()` to:
-1. First fetch the event details (title) before deletion
-2. Call the push notification edge function with type `event_deleted`
-3. Then delete the event
+### File: `src/hooks/useEvents.tsx`
 
+Update the `deleteEvent` function to use the hardcoded API key (the same one stored in Supabase Vault):
+
+**Before (lines 126-136):**
 ```typescript
-const deleteEvent = async (id: string) => {
-  try {
-    // 1. Get event details before deletion
-    const { data: eventData } = await getEventById(id);
-    
-    // 2. Send push notification about deletion
-    if (eventData) {
-      await supabase.functions.invoke('send-push-notification', {
-        body: {
-          event_id: id,
-          title: `Event Deleted: ${eventData.title}`,
-          message: 'This event has been removed from the calendar',
-          type: 'event_deleted'
-        }
-      });
-    }
-    
-    // 3. Delete the event
-    const { error } = await supabase.from("events").delete().eq("id", id);
-    if (error) throw error;
-    
-    toast.success("Event deleted successfully!");
-    return { error: null };
-  } catch (error: any) {
-    // ...
+await supabase.functions.invoke('send-push-notification', {
+  body: {
+    event_id: id,
+    title: `Event Deleted: ${eventData.title}`,
+    message: 'This event has been removed from the calendar',
+    type: 'event_deleted'
+  },
+  headers: {
+    'x-api-key': import.meta.env.VITE_PUSH_NOTIFICATION_API_KEY || ''
   }
-};
+});
 ```
 
+**After:**
+```typescript
+await supabase.functions.invoke('send-push-notification', {
+  body: {
+    event_id: id,
+    title: `Event Deleted: ${eventData.title}`,
+    message: 'This event has been removed from the calendar',
+    type: 'event_deleted'
+  },
+  headers: {
+    'x-api-key': 'wag-push-notification-key-2024'
+  }
+});
+```
+
+**Note:** You'll need to provide the actual API key value that's stored in your Supabase Vault secret `PUSH_NOTIFICATION_API_KEY`.
+
+## Alternative Approach (Recommended)
+Since the API key would be exposed in client-side code anyway, a cleaner solution is to modify the edge function to accept calls from authenticated users without needing the API key. This way:
+- Database trigger calls (server-side) use the API key
+- Frontend calls use Supabase auth JWT instead
+
+This requires modifying the edge function to check for either:
+1. Valid `x-api-key` header, OR
+2. Valid Supabase JWT in Authorization header
+
 ## Files to Modify
+| File | Change |
+|------|--------|
+| `src/hooks/useEvents.tsx` | Update `deleteEvent` to use correct API key |
+| `supabase/functions/send-push-notification/index.ts` | (Optional) Add JWT auth as alternative to API key |
 
-1. **`supabase/functions/send-push-notification/index.ts`**
-   - Add `'event_deleted'` to `notificationTypes` array
-   - Add case for `event_deleted` in preference filtering (can fallback to `event_cancelled`)
-
-2. **`src/hooks/useEvents.tsx`**
-   - Update `deleteEvent()` to fetch event details and send notification before deletion
-
-3. **`supabase/migrations/[new].sql`** (optional)
-   - Add `event_deleted` column to `notification_preferences` table
-
-## Why This Approach?
-
-- Database DELETE triggers can't access the deleted row's data in a useful way
-- Calling the notification from the frontend before deletion ensures we have the event title and details
-- Uses the existing push notification infrastructure
-- Matches the pattern used for other notification types
+## Testing
+After implementation:
+1. Delete an event from the Admin Events page
+2. Check edge function logs for success message
+3. Verify push notification arrives on device
 
