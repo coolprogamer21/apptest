@@ -211,19 +211,24 @@ Deno.serve(async (req) => {
 
     // Collect external user IDs (Supabase user IDs)
     // These are linked to devices via Despia SDK's setonesignalplayerid
-    const externalUserIds: string[] = filteredSubscriptions
+    // Deduplicate using Set to prevent multiple notifications to the same user
+    const allUserIds = filteredSubscriptions
+      .map((sub) => sub.user_id)
+      .filter((id): id is string => !!id);
+    
+    // Filter to only enabled subscriptions (if subscription has enabled field)
+    const enabledUserIds = filteredSubscriptions
+      .filter((sub) => {
+        const subData = sub.subscription as { enabled?: boolean } | null;
+        return subData?.enabled !== false; // Include if enabled is true or undefined
+      })
       .map((sub) => sub.user_id)
       .filter((id): id is string => !!id);
 
-    if (externalUserIds.length === 0) {
-      console.log('No valid external user IDs found');
-      return new Response(
-        JSON.stringify({ success: true, message: 'No valid subscriptions', sent: 0 }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    // Use deduplicated set of enabled user IDs
+    const externalUserIds = [...new Set(enabledUserIds)];
 
-    console.log(`Found ${externalUserIds.length} external user IDs to notify`);
+    console.log(`Found ${externalUserIds.length} unique external user IDs to notify (from ${allUserIds.length} total)`);
 
     // Send notification via OneSignal using external user IDs
     const notificationData = {

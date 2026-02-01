@@ -3,6 +3,14 @@ import despia from 'despia-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
+// Stable subscription object for Despia/OneSignal integration
+// This shape MUST remain constant to match the composite unique constraint (user_id, subscription)
+const createDespiaSubscription = (userId: string) => ({
+  enabled: true,
+  platform: 'despia',
+  onesignal_external_id: userId,
+});
+
 /**
  * Hook to integrate Despia SDK with OneSignal
  * Sets the OneSignal external user ID on app load when user is authenticated
@@ -21,16 +29,16 @@ export const useDespia = () => {
       // Record subscription in database so edge function can find users to notify
       const recordSubscription = async () => {
         try {
+          // Use a stable subscription object (no timestamps inside JSON)
+          // This allows the composite unique constraint (user_id, subscription) to work correctly
+          const subscription = createDespiaSubscription(user.id);
+          
           const { error } = await supabase.from('push_subscriptions').upsert({
             user_id: user.id,
-            subscription: {
-              enabled: true,
-              platform: 'despia',
-              onesignal_external_id: user.id,
-              updated_at: new Date().toISOString()
-            },
+            subscription: subscription,
+            updated_at: new Date().toISOString(), // Set the column, not inside JSON
           }, {
-            onConflict: 'user_id',
+            onConflict: 'user_id,subscription', // Must match the composite unique constraint
           });
 
           if (error) {
