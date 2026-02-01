@@ -4,6 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Radio, ExternalLink, RefreshCw } from "lucide-react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Williamsportassembly";
 const YOUTUBE_CHANNEL_ID = "UCwYour_Channel_ID"; // Replace with actual channel ID if using API
@@ -16,10 +18,16 @@ export default function Live() {
   // In the future, you could integrate YouTube Data API to check live status
   // and embed the livestream directly
 
-  const openYouTube = () => {
-    // Using location.href ensures it opens in the device's default browser
-    // rather than an in-app webview on mobile devices
-    const link = document.createElement('a');
+  const openYouTube = async () => {
+    // If running inside the Capacitor native app, open in the device's default browser
+    // (Android: Custom Tabs in default browser, iOS: Safari view).
+    if (Capacitor.isNativePlatform()) {
+      await Browser.open({ url: YOUTUBE_CHANNEL_URL });
+      return;
+    }
+
+    // Web/PWA fallback: open a new tab/window (note: PWAs can't reliably force “external browser”)
+    const link = document.createElement("a");
     link.href = YOUTUBE_CHANNEL_URL;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
