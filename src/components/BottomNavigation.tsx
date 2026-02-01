@@ -1,4 +1,4 @@
-import { Home, Calendar, Bell, User } from "lucide-react";
+import { Home, Calendar, Bell, User, Radio } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ export const BottomNavigation = () => {
   const navItems = [
     { icon: Home, label: "Home", path: ROUTES.HOME },
     { icon: Calendar, label: "Calendar", path: ROUTES.CALENDAR },
+    { icon: Radio, label: "Live", path: ROUTES.LIVE },
     { icon: Bell, label: "Alerts", path: ROUTES.NOTIFICATIONS },
     { icon: User, label: "Profile", path: ROUTES.PROFILE },
   ];

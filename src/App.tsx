@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Calendar from "./pages/Calendar";
+import Live from "./pages/Live";
 import EventDetails from "./pages/EventDetails";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
@@ -57,12 +58,20 @@ const App = () => (
                 } 
               />
               <Route 
+                path={ROUTES.LIVE} 
+                element={
+                  <ProtectedRoute>
+                    <Live />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
                 path={ROUTES.EVENT_DETAILS} 
                 element={
                   <ProtectedRoute>
                     <EventDetails />
                   </ProtectedRoute>
-                } 
+                }
               />
               <Route 
                 path={ROUTES.PROFILE} 
