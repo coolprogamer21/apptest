@@ -7,16 +7,14 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/useProfile";
-import { useNotificationPreferences } from "@/hooks/useNotificationPreferences";
-import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useRole } from "@/hooks/useRole";
 import { useTheme } from "@/hooks/useTheme";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { LogOut, Bell, BellOff, Save, User, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
+import { LogOut, Save, User, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { PushStatusDebug } from "@/components/PushStatusDebug";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   AlertDialog,
@@ -44,8 +42,6 @@ export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile, loading: profileLoading, updateProfile, refetch } = useProfile();
-  const { preferences, loading: prefsLoading, updatePreferences } = useNotificationPreferences();
-  const { permission, isSubscribed, subscribe, unsubscribe, loading: pushLoading } = usePushNotifications();
   const { role } = useRole();
   const { theme, setTheme } = useTheme();
   const [fullName, setFullName] = useState(profile?.full_name || "");
@@ -118,10 +114,6 @@ export default function Profile() {
     }
   };
 
-  const handleNotificationToggle = async (key: string, value: boolean) => {
-    await updatePreferences({ [key]: value });
-  };
-
   const handleLogout = async () => {
     await signOut();
     navigate(ROUTES.LOGIN);
@@ -134,7 +126,7 @@ export default function Profile() {
     return user?.email?.charAt(0).toUpperCase() || 'U';
   };
 
-  if (profileLoading || prefsLoading) {
+  if (profileLoading) {
     return (
       <Layout title="Profile">
         <LoadingSpinner />
@@ -244,129 +236,6 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Push Notifications Card */}
-        <Card>
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
-              Push Notifications
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm">
-              Enable browser push notifications to receive alerts
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 px-3 sm:px-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                {isSubscribed ? <Bell className="h-4 w-4 shrink-0" /> : <BellOff className="h-4 w-4 shrink-0" />}
-                <Label className="text-sm">Browser Notifications</Label>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs sm:text-sm text-muted-foreground hidden sm:inline">
-                  {permission === 'granted' ? (isSubscribed ? 'Enabled' : 'Available') : 
-                   permission === 'denied' ? 'Blocked' : 'Not enabled'}
-                </span>
-                {permission === 'granted' && (
-                  <Button
-                    variant={isSubscribed ? "destructive" : "default"}
-                    size="sm"
-                    onClick={isSubscribed ? unsubscribe : subscribe}
-                    disabled={pushLoading}
-                    className="h-8 text-xs sm:text-sm"
-                  >
-                    {isSubscribed ? 'Disable' : 'Enable'}
-                  </Button>
-                )}
-                {permission === 'default' && (
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={subscribe}
-                    disabled={pushLoading}
-                    className="h-8 text-xs sm:text-sm"
-                  >
-                    Enable
-                  </Button>
-                )}
-              </div>
-            </div>
-            {permission === 'denied' && (
-              <p className="text-xs sm:text-sm text-destructive">
-                Notifications are blocked. Please enable them in your browser settings.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Notification Preferences Card */}
-        <Card>
-          <CardHeader className="pb-3 sm:pb-6">
-            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-              <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
-              Notification Preferences
-            </CardTitle>
-            <CardDescription className="text-xs sm:text-sm">
-              Choose which notifications you want to receive
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 px-3 sm:px-6">
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="event-created" className="flex-1 cursor-pointer">
-                <span className="text-sm font-medium">New Events</span>
-                <p className="text-xs text-muted-foreground font-normal mt-0.5">
-                  Get notified when new events are added
-                </p>
-              </Label>
-              <Switch
-                id="event-created"
-                checked={preferences?.event_created || false}
-                onCheckedChange={(checked) => handleNotificationToggle('event_created', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="event-updated" className="flex-1 cursor-pointer">
-                <span className="text-sm font-medium">Event Updates</span>
-                <p className="text-xs text-muted-foreground font-normal mt-0.5">
-                  Get notified when events are modified
-                </p>
-              </Label>
-              <Switch
-                id="event-updated"
-                checked={preferences?.event_updated || false}
-                onCheckedChange={(checked) => handleNotificationToggle('event_updated', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="event-cancelled" className="flex-1 cursor-pointer">
-                <span className="text-sm font-medium">Event Cancellations</span>
-                <p className="text-xs text-muted-foreground font-normal mt-0.5">
-                  Get notified when events are cancelled
-                </p>
-              </Label>
-              <Switch
-                id="event-cancelled"
-                checked={preferences?.event_cancelled || false}
-                onCheckedChange={(checked) => handleNotificationToggle('event_cancelled', checked)}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="event-reminder" className="flex-1 cursor-pointer">
-                <span className="text-sm font-medium">Event Reminders</span>
-                <p className="text-xs text-muted-foreground font-normal mt-0.5">
-                  Get reminded before events start
-                </p>
-              </Label>
-              <Switch
-                id="event-reminder"
-                checked={preferences?.event_reminder || false}
-                onCheckedChange={(checked) => handleNotificationToggle('event_reminder', checked)}
-              />
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Appearance Card */}
         <Card className="animate-fade-in">
@@ -416,8 +285,6 @@ export default function Profile() {
           </CardContent>
         </Card>
 
-        {/* Push Status Debug Card */}
-        <PushStatusDebug />
 
         {/* App Info & Actions Card */}
         <Card>
