@@ -33,9 +33,6 @@ export default function Dashboard() {
             <Card className="bg-gradient-to-br from-primary/10 via-background to-accent/20 border-primary/20 animate-fade-in">
               <CardContent className="pt-4 pb-4 sm:pt-6 sm:pb-6">
                 <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">Welcome Back!</h1>
-                <p className="text-muted-foreground text-sm sm:text-lg">
-                  Stay connected with your church community
-                </p>
               </CardContent>
             </Card>
 
