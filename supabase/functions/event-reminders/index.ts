@@ -147,11 +147,12 @@ Deno.serve(async (req) => {
 
       // Call the push notification function
       const pushUrl = `${supabaseUrl}/functions/v1/send-push-notification`;
+      // Trim API key before sending to avoid whitespace issues
       const pushResponse = await fetch(pushUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': pushApiKey,
+          'x-api-key': pushApiKey.trim(),
         },
         body: JSON.stringify({
           event_id: event.id,
