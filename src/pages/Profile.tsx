@@ -16,6 +16,7 @@ import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { LogOut, Bell, BellOff, Save, User, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PushStatusDebug } from "@/components/PushStatusDebug";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   AlertDialog,
@@ -414,6 +415,9 @@ export default function Profile() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Push Status Debug Card */}
+        <PushStatusDebug />
 
         {/* App Info & Actions Card */}
         <Card>

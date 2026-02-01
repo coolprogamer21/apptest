@@ -19,7 +19,7 @@ export const useNativePushNotifications = () => {
   // Save user's push subscription status to database
   // We store a simple record indicating the user has notifications enabled
   // OneSignal handles the actual device registration via Despia SDK
-  const saveSubscriptionToDatabase = useCallback(async () => {
+  const saveSubscriptionToDatabase = useCallback(async (nativeToken?: string) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -27,24 +27,28 @@ export const useNativePushNotifications = () => {
         return;
       }
 
-      // Store a minimal record - OneSignal handles actual device tokens via Despia
+      // Build a STABLE subscription object (no timestamps inside JSON)
+      // This allows the composite unique constraint (user_id, subscription) to work correctly
+      const subscription = { 
+        enabled: true, 
+        platform: 'native',
+        ...(nativeToken ? { native_token: nativeToken } : {}),
+      };
+
       const { error } = await supabase.from('push_subscriptions').upsert({
         user_id: user.id,
-        subscription: { 
-          enabled: true, 
-          platform: 'native',
-          updated_at: new Date().toISOString()
-        },
+        subscription: subscription,
+        updated_at: new Date().toISOString(), // Set the column, not inside JSON
       }, {
-        onConflict: 'user_id',
+        onConflict: 'user_id,subscription', // Must match the composite unique constraint
       });
 
       if (error) {
-        console.error('Error saving subscription:', error);
+        console.error('Error saving subscription:', error.message, error.code, error.details);
         throw error;
       }
 
-      console.log('Push subscription status saved to database');
+      console.log('Push subscription status saved to database for user:', user.id);
     } catch (error) {
       console.error('Failed to save subscription:', error);
     }
@@ -99,8 +103,8 @@ export const useNativePushNotifications = () => {
       console.log('Push registration success, token:', token.value);
       setPlayerId(token.value);
       setIsRegistered(true);
-      // Save subscription status to database for notification preference filtering
-      await saveSubscriptionToDatabase();
+      // Save subscription status to database with stable token for device identification
+      await saveSubscriptionToDatabase(token.value);
     });
 
     // Registration error

@@ -208,10 +208,14 @@ async function saveSubscription(subscription: PushSubscription): Promise<void> {
     if (!user) return;
 
     const subscriptionJSON = subscription.toJSON();
-    await supabase.from('push_subscriptions').upsert([{
+    // Use the composite unique constraint for consistency
+    await supabase.from('push_subscriptions').upsert({
       user_id: user.id,
-      subscription: JSON.parse(JSON.stringify(subscriptionJSON)) as any
-    }]);
+      subscription: JSON.parse(JSON.stringify(subscriptionJSON)) as any,
+      updated_at: new Date().toISOString(),
+    }, {
+      onConflict: 'user_id,subscription',
+    });
   } catch (error) {
     console.error('Failed to save subscription:', error);
   }

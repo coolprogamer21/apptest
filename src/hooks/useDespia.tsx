@@ -21,12 +21,16 @@ export const useDespia = () => {
 
   useEffect(() => {
     if (user?.id) {
-      // Set OneSignal player ID using Despia SDK
-      // This connects the logged-in user ID with their device in OneSignal
-      console.log('Setting OneSignal external user ID via Despia:', user.id);
-      despia(`setonesignalplayerid://?user_id=${user.id}`);
+      // Try to set OneSignal player ID using Despia SDK (wrapped in try/catch so DB write always happens)
+      try {
+        console.log('Setting OneSignal external user ID via Despia:', user.id);
+        despia(`setonesignalplayerid://?user_id=${user.id}`);
+      } catch (despiaError) {
+        console.warn('Despia bridge call failed (non-fatal):', despiaError);
+      }
 
       // Record subscription in database so edge function can find users to notify
+      // This runs regardless of whether Despia bridge succeeded
       const recordSubscription = async () => {
         try {
           // Use a stable subscription object (no timestamps inside JSON)
@@ -42,9 +46,9 @@ export const useDespia = () => {
           });
 
           if (error) {
-            console.error('Failed to record push subscription:', error);
+            console.error('Failed to record push subscription:', error.message, error.code, error.details);
           } else {
-            console.log('Push subscription recorded for user:', user.id);
+            console.log('Push subscription recorded successfully for user:', user.id);
           }
         } catch (err) {
           console.error('Error recording push subscription:', err);
