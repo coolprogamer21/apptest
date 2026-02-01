@@ -1,101 +1,96 @@
 
-## What’s happening (root cause)
+## What we can confirm (from the database + logs)
 
-Your `send-push-notification` edge function is now authenticating correctly, but it can’t find any rows in `push_subscriptions`, so it logs **“No push subscriptions found”** and has nobody to notify.
+- `push_subscriptions` is still **empty** (`count = 0`), so `send-push-notification` has nobody to notify and logs **“No push subscriptions found”**.
+- Postgres error logs show: **“there is no unique or exclusion constraint matching the ON CONFLICT specification”** right around your testing time.
+  - That error only happens when the client is sending an upsert with an `onConflict` target that **doesn’t exist as a unique constraint**.
+  - Your table has `UNIQUE (user_id, subscription)` (composite), so any upsert using `onConflict: 'user_id'` will fail.
 
-We found the reason your new Despia upsert isn’t creating rows:
+## Root cause in the codebase
 
-1) **Database constraint mismatch**
-- `push_subscriptions` was created with `UNIQUE(user_id, subscription)` (composite unique).
-- Your code uses:
-  - `upsert(..., { onConflict: 'user_id' })`
-- Because there is **no unique constraint on `user_id` alone**, Postgres rejects the upsert (it can’t target that conflict), so **no row is inserted**.
+Even though `useDespia.tsx` is now using the correct conflict target, **`src/hooks/useNativePushNotifications.tsx` still uses `onConflict: 'user_id'`** and also includes a changing timestamp inside the JSON subscription object.
 
-2) **The `subscription` JSON changes every login**
-- You’re currently putting `updated_at: new Date().toISOString()` **inside the JSON**.
-- Even if we changed `onConflict` to `user_id,subscription`, the JSON would be different every time, so it would never “conflict” and would create new rows (or fail uniqueness depending on shape).
+That means:
+- the upsert will error (wrong conflict target), and
+- no rows get created in `push_subscriptions`,
+- so push delivery can never proceed.
 
-Result: table stays empty → edge function prints “No push subscriptions found”.
+Additionally, `useDespia.tsx` calls `despia(...)` outside a try/catch; if `despia-native` throws in any environment, it can prevent the DB write from running. We should harden this so the DB record happens even if the Despia bridge fails.
 
----
+## Implementation plan (code changes)
 
-## Implementation approach (minimal + reliable)
+### 1) Fix the native subscription write (required)
+**File:** `src/hooks/useNativePushNotifications.tsx`
 
-### A) Fix Despia subscription recording (required)
-Update `src/hooks/useDespia.tsx` so it:
-- Builds a **stable** subscription object (no timestamps inside JSON)
-- Uses an upsert conflict target that matches the DB: **`user_id,subscription`**
-- Optionally sets the table column `updated_at` (top-level column), not inside JSON
+Changes:
+- Replace `onConflict: 'user_id'` with `onConflict: 'user_id,subscription'` to match the database unique constraint.
+- Make the stored JSON **stable**:
+  - Remove `updated_at` from inside `subscription` JSON (timestamps must not be inside JSON when JSON is part of the unique key).
+  - Store timestamps only in the table’s `updated_at` column (you already have a DB trigger that updates `updated_at` on UPDATE; and defaults exist).
+- Optionally include a stable device identifier:
+  - We can include the `token.value` coming from Capacitor registration (it’s a stable per-device value most of the time).
+  - Example JSON shape:
+    - `{ enabled: true, platform: 'native', native_token: token.value }`
+  - This allows multiple devices per user without breaking the unique constraint.
 
-Proposed stored JSON shape (stable):
-```ts
-{
-  enabled: true,
-  platform: 'despia',
-  onesignal_external_id: user.id
-}
-```
+Implementation detail:
+- Change `saveSubscriptionToDatabase()` to accept an optional `nativeToken` argument, and call it from the `'registration'` listener with the token value.
+- Keep error logging very explicit (log `error.code`, `error.message`, and `error.details`).
 
-And use:
-- `onConflict: 'user_id,subscription'`
+### 2) Harden Despia linking so DB writes still happen (recommended)
+**File:** `src/hooks/useDespia.tsx`
 
-This will make the write **idempotent** (safe to call repeatedly).
+Changes:
+- Wrap the `despia('setonesignalplayerid...')` call in `try/catch`.
+- Ensure `recordSubscription()` runs regardless of whether the Despia bridge call succeeds.
+- Log a clear success/failure message for the DB upsert so we can confirm it ran.
 
-### B) Prevent duplicate sends if multiple rows ever exist (recommended)
-In `supabase/functions/send-push-notification/index.ts`:
-- Deduplicate `externalUserIds` using a `Set` before sending to OneSignal
-- Optionally ignore disabled rows (if `subscription.enabled === false`)
+### 3) Ensure all other `push_subscriptions` upserts match the composite key (recommended)
+**File:** `src/lib/notifications.ts`
 
-This prevents accidental multiple notifications to the same user if they end up with more than one row (multiple devices or historical rows).
+Current behavior:
+- It upserts web push subscriptions without specifying `onConflict`.
+Recommended change:
+- Use the same `onConflict: 'user_id,subscription'` for consistency and to avoid unexpected behavior.
+- (If you want to keep OneSignal-only, we can also route web push into its own table later; not required for this fix.)
 
-### C) Make sure users actually receive the updated code (recommended)
-Your custom `public/sw.js` uses **cache-first for scripts**, and `CACHE_NAME` is hardcoded to `williamsport-ag-v1`. This can cause phones/installed PWAs to keep running an old bundle after you “fix” code.
+### 4) Add an in-app “Push status” debug panel (recommended, makes testing much easier)
+**File:** `src/pages/Profile.tsx` (or a small component used by Profile)
 
-To avoid “I fixed it but it’s still not working” caused by stale caching, we should do one of:
-- Option 1 (cleanest): remove the custom SW registration and rely on `vite-plugin-pwa` auto-update behavior
-- Option 2 (smaller change): change the SW strategy for JS/CSS to “network-first” or “stale-while-revalidate”, and/or bump cache versioning so updates actually propagate
+Add:
+- A small section that shows:
+  - “Subscriptions found for your account: X”
+  - List the latest subscription row(s): platform + updated time
+- A “Re-link device” button that:
+  - re-runs the Despia upsert (and/or the native register flow if on native)
+This reduces guesswork when testing on phone.
 
----
+## Verification checklist (end-to-end)
 
-## Step-by-step work (what I will change)
+1) **Log into the Despia/native app** (the same account you expect to receive notifications).
+2) If you see the “Enable Notifications” prompt, tap **Enable**.
+3) Confirm the database now has rows:
+   - `select count(*) from public.push_subscriptions;`
+   - `select * from public.push_subscriptions order by updated_at desc limit 10;`
+4) Create/update an event (as pastor).
+5) Check Edge Function logs for `send-push-notification`:
+   - Should change from **“No push subscriptions found”** to **“Found X subscriptions”**.
+6) Confirm notification arrives on the device.
 
-1) **`src/hooks/useDespia.tsx`**
-   - Replace `onConflict: 'user_id'` with `onConflict: 'user_id,subscription'`
-   - Remove `updated_at` from the JSON payload
-   - (Optional) set the row’s `updated_at` column to `new Date().toISOString()` so we can see “last linked” time in DB
-   - Keep the logging so we can confirm success/failure quickly
+## If it still doesn’t arrive after subscriptions exist
+At that point the pipeline is:
+- subscriptions exist -> edge function runs -> OneSignal sends -> device receives
+If subscriptions exist but delivery still fails, we’ll check:
+- OneSignal external user ID mapping (device must actually be associated to the Supabase user ID)
+- OneSignal response payload in edge logs (recipients count, error messages)
+- whether the Despia app build you’re testing is actually loading the latest web bundle (some wrappers require rebuilding/re-publishing the app to pick up changes)
 
-2) **`supabase/functions/send-push-notification/index.ts`** (recommended)
-   - Deduplicate `externalUserIds` before calling OneSignal
-   - Optionally filter out disabled subscriptions
+## Files that will be changed (summary)
 
-3) **Service worker update strategy** (recommended)
-   - Decide between:
-     - (Preferred) using only VitePWA-generated SW, removing custom `sw.js` registration, OR
-     - Adjusting `public/sw.js` so JS/CSS aren’t permanently cached and updates can roll out reliably
+Required:
+- `src/hooks/useNativePushNotifications.tsx`
 
----
-
-## How we’ll verify (end-to-end)
-
-1) Log into the app (Despia build) with a test user.
-2) Confirm the table now has a row:
-   - `push_subscriptions` should show `user_id = <that user id>` and a JSON `subscription` with `platform: "despia"`.
-3) Create/update an event as pastor.
-4) Check edge logs:
-   - Should change from **“No push subscriptions found”** to **“Found X subscriptions”** and then show OneSignal send results.
-5) Confirm notification arrives on the device (and/or appears in OneSignal delivery logs).
-
----
-
-## Notes / edge cases
-
-- If you test from a phone/installed PWA and it still won’t update, it’s likely the **service worker cache**. The SW fix (section C) will prevent that going forward.
-- The database schema supports multiple devices per user via `UNIQUE(user_id, subscription)`. Our Despia record is “one per user” unless we later add a real device identifier into the JSON.
-
----
-
-## Files involved
-- Required: `src/hooks/useDespia.tsx`
-- Recommended: `supabase/functions/send-push-notification/index.ts`
-- Recommended (if stale updates are happening): `public/sw.js`, `src/lib/notifications.ts`, and/or `vite.config.ts`
+Recommended:
+- `src/hooks/useDespia.tsx`
+- `src/lib/notifications.ts`
+- `src/pages/Profile.tsx` (debug/status UI)
