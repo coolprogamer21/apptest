@@ -4,37 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Radio, ExternalLink, RefreshCw } from "lucide-react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
-import { Capacitor } from "@capacitor/core";
-import { Browser } from "@capacitor/browser";
 
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Williamsportassembly";
-const YOUTUBE_CHANNEL_ID = "UCwYour_Channel_ID"; // Replace with actual channel ID if using API
 
 export default function Live() {
-  const [isLive, setIsLive] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // For now, we'll show a simple page that links to the YouTube channel
-  // In the future, you could integrate YouTube Data API to check live status
-  // and embed the livestream directly
-
-  const openYouTube = async () => {
-    // If running inside the Capacitor native app, open in the device's default browser
-    // (Android: Custom Tabs in default browser, iOS: Safari view).
-    if (Capacitor.isNativePlatform()) {
-      await Browser.open({ url: YOUTUBE_CHANNEL_URL });
-      return;
-    }
-
-    // Web/PWA fallback: open a new tab/window (note: PWAs can't reliably force “external browser”)
-    const link = document.createElement("a");
-    link.href = YOUTUBE_CHANNEL_URL;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const checkLiveStatus = async () => {
     setIsLoading(true);
@@ -74,16 +48,17 @@ export default function Live() {
             </div>
 
             <CardContent className="p-4 sm:p-6 space-y-4">
-              {/* Watch Button */}
-              <Button 
-                onClick={openYouTube}
-                className="w-full h-12 text-base gap-2"
-                size="lg"
+              {/* Watch Button - Simple anchor link */}
+              <a 
+                href={YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center w-full h-12 text-base gap-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md font-medium"
               >
                 <Radio className="w-5 h-5" />
                 Watch on YouTube
                 <ExternalLink className="w-4 h-4" />
-              </Button>
+              </a>
 
               {/* Refresh Status */}
               <Button
