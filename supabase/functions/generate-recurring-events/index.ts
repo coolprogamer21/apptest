@@ -16,7 +16,24 @@ function validateApiKey(req: Request): boolean {
     return false;
   }
   
-  return apiKey === expectedKey;
+  // Compare trimmed values to handle whitespace/newline differences
+  const trimmedApiKey = apiKey?.trim();
+  const trimmedExpectedKey = expectedKey.trim();
+  
+  if (!trimmedApiKey || trimmedApiKey !== trimmedExpectedKey) {
+    // Diagnostic logging (no secrets exposed)
+    console.warn("API key validation failed", {
+      headerPresent: !!apiKey,
+      headerLength: apiKey?.length ?? 0,
+      expectedLength: expectedKey.length,
+      trimmedHeaderLength: trimmedApiKey?.length ?? 0,
+      trimmedExpectedLength: trimmedExpectedKey.length,
+      expectedHasWhitespace: expectedKey.length !== trimmedExpectedKey.length,
+    });
+    return false;
+  }
+  
+  return true;
 }
 
 serve(async (req) => {

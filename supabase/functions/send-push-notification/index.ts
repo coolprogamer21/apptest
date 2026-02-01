@@ -111,8 +111,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (!apiKey || apiKey !== expectedApiKey) {
-      console.warn('Unauthorized push notification request');
+    // Compare trimmed values to handle whitespace/newline differences
+    const trimmedApiKey = apiKey?.trim();
+    const trimmedExpectedKey = expectedApiKey.trim();
+
+    if (!trimmedApiKey || trimmedApiKey !== trimmedExpectedKey) {
+      // Diagnostic logging (no secrets exposed)
+      console.warn('Unauthorized push notification request', {
+        headerPresent: !!apiKey,
+        headerLength: apiKey?.length ?? 0,
+        expectedLength: expectedApiKey.length,
+        trimmedHeaderLength: trimmedApiKey?.length ?? 0,
+        trimmedExpectedLength: trimmedExpectedKey.length,
+        expectedHasWhitespace: expectedApiKey.length !== trimmedExpectedKey.length,
+      });
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
