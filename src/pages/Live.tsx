@@ -92,7 +92,7 @@ export default function Live() {
           {/* Service Times Info */}
           <Card>
             <CardContent className="p-4 sm:p-6">
-              <h3 className="font-semibold text-foreground mb-3">Regular Service Times</h3>
+              <h3 className="font-semibold text-foreground mb-3">Regular service time</h3>
               <div className="space-y-2 text-sm text-muted-foreground">
                 <div className="flex justify-between">
                   <span>Sunday Morning</span>
