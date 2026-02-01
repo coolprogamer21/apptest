@@ -17,8 +17,17 @@ export const Layout = ({
   const { isPastor } = useRole();
   return (
     <div className="min-h-screen bg-background">
+      {/* Safe area top spacer */}
+      <div 
+        className="w-full bg-card/90 backdrop-blur-xl" 
+        style={{ height: 'var(--safe-area-top)' }} 
+      />
+      
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80">
+      <header 
+        className="sticky z-40 w-full border-b border-border/50 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80"
+        style={{ top: 'var(--safe-area-top)' }}
+      >
         <div className="max-w-screen-xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <HamburgerMenu isAdmin={isPastor} />

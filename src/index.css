@@ -8,6 +8,10 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    /* Safe area insets - provided by Despia native runtime */
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+
     /* Church color palette - Deep Navy Blue, Warm Gold, Soft Cream */
     --background: 0 0% 100%;
     --foreground: 220 67% 20%;
