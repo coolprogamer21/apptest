@@ -49,13 +49,10 @@ export default function Live() {
                   </div>
                 </div>
                 
-                <div className="space-y-2">
+                <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground">
                     Williamsport Assembly
                   </h2>
-                  <p className="text-muted-foreground text-sm sm:text-base max-w-md">
-                    Watch our live services and connect with our congregation from anywhere.
-                  </p>
                 </div>
               </div>
             </div>
