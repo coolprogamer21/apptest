@@ -1,87 +1,52 @@
 
-## What we know (from direct verification)
+# Fix Push Notifications with Despia Integration
 
-1. **The DB trigger is correctly sending `x-api-key` from Vault**
-   - `public.send_push_notification_trigger()` currently selects `api_key` from `vault.decrypted_secrets` and includes it in `net.http_post` headers.
-   - There is exactly **1** Vault secret named `PUSH_NOTIFICATION_API_KEY`.
+## Problem
+The push notification edge function works correctly, but returns "No push subscriptions found" because the `push_subscriptions` table is empty. The Despia SDK registers users with OneSignal, but nothing records this in the database.
 
-2. **The Edge Function is still rejecting the key**
-   - A direct call to `/send-push-notification` using the Vault value returns **401 Unauthorized**.
-   - That means `Deno.env.get('PUSH_NOTIFICATION_API_KEY')` inside the edge function is **not matching** what we think it is (or it contains whitespace/newline differences).
+## Current Architecture
+1. **Despia SDK** (`useDespia`) sets the OneSignal external user ID when a user logs in
+2. **Edge Function** looks up users in `push_subscriptions` to determine who to notify
+3. **Gap**: No record is created in `push_subscriptions` when Despia registers the user
 
-3. **The “Unauthorized push notification request” logs are real and frequent**
-   - The `send-push-notification` function is receiving requests, but failing API-key auth before doing anything else.
+## Solution
+Update `useDespia` to also create a `push_subscriptions` record when it links the user to OneSignal. This way:
+- The edge function can find users to notify
+- OneSignal uses the external user ID to deliver to the correct device
 
-## Likely root causes
+## Technical Changes
 
-- **Secrets not actually applied to the Edge Function runtime** (most commonly: function not redeployed after secret update, or secret updated in a different environment than the one executing).
-- **Whitespace/newline mismatch** in one of:
-  - the stored secret value, or
-  - the incoming `x-api-key` header (less likely), or
-  - the edge runtime’s environment variable.
+### File: `src/hooks/useDespia.tsx`
+- Add Supabase import
+- After calling `despia('setonesignalplayerid://...')`, upsert a record into `push_subscriptions`
+- Store minimal subscription data indicating Despia/OneSignal is being used
+- Handle errors gracefully (don't block login if subscription save fails)
 
-## Fix approach (practical + reliable)
+### Implementation Details
+```tsx
+// After setting OneSignal external user ID
+await supabase.from('push_subscriptions').upsert({
+  user_id: user.id,
+  subscription: { 
+    enabled: true, 
+    platform: 'despia',
+    onesignal_external_id: user.id,
+    updated_at: new Date().toISOString()
+  },
+}, {
+  onConflict: 'user_id',
+});
+```
 
-### Phase A — Make the auth check resilient to whitespace
-Update all edge functions that validate `x-api-key` to compare **trimmed** values:
-- `supabase/functions/send-push-notification/index.ts`
-- `supabase/functions/generate-recurring-events/index.ts`
-- `supabase/functions/event-reminders/index.ts` (it sends the key; we’ll also sanitize before sending)
+## Expected Outcome
+1. When a user logs in on the Despia app, their user ID is set in OneSignal AND recorded in `push_subscriptions`
+2. When an event is created/updated, the edge function finds users in `push_subscriptions`
+3. The edge function sends to OneSignal using the user IDs as external IDs
+4. OneSignal delivers notifications to the correct devices
 
-Implementation details:
-- Replace:
-  - `apiKey !== expectedApiKey`
-- With:
-  - `apiKey?.trim() !== expectedApiKey?.trim()`
-- Add a small diagnostic log only on failure (no secret printing), e.g.:
-  - whether header is present
-  - `apiKey.length` vs `expectedApiKey.length`
-  - whether `expectedApiKey.trim().length !== expectedApiKey.length` (indicates hidden whitespace)
-
-Why this matters:
-- If your secret was saved with a trailing newline (very common), the system will **always** 401 even though “the string looks the same”.
-
-### Phase B — Redeploy the functions that depend on `PUSH_NOTIFICATION_API_KEY`
-Redeploy these edge functions so they definitely pick up the current secret:
-- `send-push-notification`
-- `event-reminders`
-- `generate-recurring-events`
-
-### Phase C — Validate with a controlled test (no UI involved)
-After redeploy:
-1. Call `/send-push-notification` via our edge-function test call using the Vault key.
-   - Expected: **200** with either:
-     - `{ success: true, message: 'No subscriptions to notify' }` (if no subscribers), or
-     - `{ success: true, sent: ... }`
-2. Call `/generate-recurring-events` with the same key.
-   - Expected: **200** (or a non-auth related response), but **not 401**.
-
-### Phase D — Validate end-to-end (real trigger)
-1. Create or update an event (pastor/admin flow).
-2. Confirm `send-push-notification` logs show:
-   - `Notification details:` and downstream behavior
-   - and **no** “Unauthorized push notification request”.
-
-### Phase E — If it still fails after trimming + redeploy
-If (and only if) we still get 401:
-- We’ll rotate to a brand-new key and set it in both places in a single “atomic” change:
-  1) Update Vault secret using `vault.update_secret(secret_id, ...)`
-  2) Update Supabase Edge secret `PUSH_NOTIFICATION_API_KEY`
-  3) Redeploy the 3 functions again
-- Then re-run Phase C tests.
-
-This avoids guesswork if the current secret state is inconsistent across environments.
-
-## Files involved (code changes)
-- `supabase/functions/send-push-notification/index.ts` (trimmed comparison + safe diagnostics)
-- `supabase/functions/generate-recurring-events/index.ts` (trimmed comparison)
-- `supabase/functions/event-reminders/index.ts` (sanitize key before sending; optional CORS header list update)
-
-## Success criteria
-- Direct edge-function test call succeeds (no 401) using the known key.
-- Creating/updating an event triggers `send-push-notification` without “Unauthorized…”.
-- Push delivery proceeds to OneSignal (or returns “No subscriptions to notify” if none exist).
-
-## Notes / safety
-- We will **not log secrets**. Diagnostics will only log booleans and lengths.
-- Trimming does not reduce security in practice; it prevents invisible formatting from breaking auth.
+## Testing
+After the change:
+1. Log into the app (Despia version)
+2. Check that a record appears in `push_subscriptions` table
+3. Create/update an event
+4. Verify push notification is sent (no more "No subscriptions found")
