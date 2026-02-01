@@ -129,9 +129,6 @@ export const useEvents = () => {
               title: `Event Deleted: ${eventData.title}`,
               message: 'This event has been removed from the calendar',
               type: 'event_deleted'
-            },
-            headers: {
-              'x-api-key': import.meta.env.VITE_PUSH_NOTIFICATION_API_KEY || ''
             }
           });
         } catch (notifError) {

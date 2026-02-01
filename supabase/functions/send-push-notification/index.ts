@@ -98,31 +98,59 @@ Deno.serve(async (req) => {
   try {
     console.log('Push notification request received');
 
-    // Verify API key authentication
+    // Initialize Supabase client for auth verification
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    // Check for API key authentication (used by database triggers)
     const apiKey = req.headers.get('x-api-key');
     const expectedApiKey = Deno.env.get('PUSH_NOTIFICATION_API_KEY');
+    const authHeader = req.headers.get('Authorization');
 
-    if (!expectedApiKey) {
-      console.error('PUSH_NOTIFICATION_API_KEY not configured');
-      return new Response(
-        JSON.stringify({ error: 'Server configuration error' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    let isAuthorized = false;
+
+    // Method 1: API key authentication (for database triggers)
+    if (apiKey && expectedApiKey) {
+      const trimmedApiKey = apiKey.trim();
+      const trimmedExpectedKey = expectedApiKey.trim();
+      if (trimmedApiKey === trimmedExpectedKey) {
+        isAuthorized = true;
+        console.log('Authorized via API key');
+      }
     }
 
-    // Compare trimmed values to handle whitespace/newline differences
-    const trimmedApiKey = apiKey?.trim();
-    const trimmedExpectedKey = expectedApiKey.trim();
+    // Method 2: JWT authentication (for frontend calls)
+    if (!isAuthorized && authHeader?.startsWith('Bearer ')) {
+      const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } }
+      });
+      
+      const token = authHeader.replace('Bearer ', '');
+      const { data: claimsData, error: claimsError } = await supabaseAuth.auth.getUser(token);
+      
+      if (!claimsError && claimsData?.user) {
+        // Verify user has pastor role for sending notifications
+        const { data: roleData } = await createClient(supabaseUrl, supabaseServiceKey)
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', claimsData.user.id)
+          .eq('role', 'pastor')
+          .single();
+        
+        if (roleData) {
+          isAuthorized = true;
+          console.log('Authorized via JWT (pastor role):', claimsData.user.id);
+        } else {
+          console.warn('JWT valid but user is not a pastor');
+        }
+      }
+    }
 
-    if (!trimmedApiKey || trimmedApiKey !== trimmedExpectedKey) {
-      // Diagnostic logging (no secrets exposed)
+    if (!isAuthorized) {
       console.warn('Unauthorized push notification request', {
-        headerPresent: !!apiKey,
-        headerLength: apiKey?.length ?? 0,
-        expectedLength: expectedApiKey.length,
-        trimmedHeaderLength: trimmedApiKey?.length ?? 0,
-        trimmedExpectedLength: trimmedExpectedKey.length,
-        expectedHasWhitespace: expectedApiKey.length !== trimmedExpectedKey.length,
+        hasApiKey: !!apiKey,
+        hasAuthHeader: !!authHeader,
       });
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
@@ -142,9 +170,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    // Use Supabase client with service role for database operations
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Parse and validate request
