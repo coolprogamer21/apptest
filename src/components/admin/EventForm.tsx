@@ -182,6 +182,7 @@ export function EventForm({
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
+                  <SelectItem value="Morning Service">Morning Service</SelectItem>
                   <SelectItem value="Worship">Worship</SelectItem>
                   <SelectItem value="Study">Study</SelectItem>
                   <SelectItem value="Youth">Youth</SelectItem>

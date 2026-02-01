@@ -10,7 +10,7 @@ export interface Event {
   date: string;
   time: string;
   location: string;
-  category: "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach";
+  category: "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach" | "Morning Service";
   attendee_count: number | null;
   status: "active" | "cancelled" | "completed";
   created_by: string | null;
