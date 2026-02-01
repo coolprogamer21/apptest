@@ -82,7 +82,7 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4 py-8">
       <Card className="w-full max-w-md animate-fade-in shadow-lg">
         <CardHeader className="text-center space-y-1 pb-4 sm:pb-6">
-          <CardTitle className="text-xl sm:text-2xl font-bold text-primary">Williamsport AG</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl font-bold text-primary">Williamsport Assembly</CardTitle>
         </CardHeader>
         <CardContent className="px-4 sm:px-6 pb-6">
           <Tabs defaultValue="login">
