@@ -17,7 +17,15 @@ export default function Live() {
   // and embed the livestream directly
 
   const openYouTube = () => {
-    window.open(YOUTUBE_CHANNEL_URL, "_blank", "noopener,noreferrer");
+    // Using location.href ensures it opens in the device's default browser
+    // rather than an in-app webview on mobile devices
+    const link = document.createElement('a');
+    link.href = YOUTUBE_CHANNEL_URL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const checkLiveStatus = async () => {
