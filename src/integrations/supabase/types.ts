@@ -305,7 +305,13 @@ export type Database = {
     }
     Enums: {
       app_role: "pastor" | "member"
-      event_category: "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach"
+      event_category:
+        | "Worship"
+        | "Study"
+        | "Youth"
+        | "Fellowship"
+        | "Outreach"
+        | "Morning Service"
       event_status: "active" | "cancelled" | "completed"
       notification_type:
         | "event_created"
@@ -440,7 +446,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["pastor", "member"],
-      event_category: ["Worship", "Study", "Youth", "Fellowship", "Outreach"],
+      event_category: [
+        "Worship",
+        "Study",
+        "Youth",
+        "Fellowship",
+        "Outreach",
+        "Morning Service",
+      ],
       event_status: ["active", "cancelled", "completed"],
       notification_type: [
         "event_created",

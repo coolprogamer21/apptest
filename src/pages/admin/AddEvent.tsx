@@ -23,7 +23,7 @@ export default function AddEvent() {
         date: format(data.date, "yyyy-MM-dd"),
         time: data.time.length === 5 ? `${data.time}:00` : data.time,
         location: data.location,
-        category: data.category as "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach",
+        category: data.category as "Worship" | "Study" | "Youth" | "Fellowship" | "Outreach" | "Morning Service",
         attendee_count: data.attendeeCount ? parseInt(data.attendeeCount, 10) : null,
         is_recurring: data.isRecurring,
         recurrence_pattern: data.isRecurring ? data.recurrencePattern : null,
