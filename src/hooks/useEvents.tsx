@@ -117,6 +117,29 @@ export const useEvents = () => {
 
   const deleteEvent = async (id: string) => {
     try {
+      // Get event details before deletion for the notification
+      const { data: eventData } = await getEventById(id);
+
+      // Send push notification about deletion before removing the event
+      if (eventData) {
+        try {
+          await supabase.functions.invoke('send-push-notification', {
+            body: {
+              event_id: id,
+              title: `Event Deleted: ${eventData.title}`,
+              message: 'This event has been removed from the calendar',
+              type: 'event_deleted'
+            },
+            headers: {
+              'x-api-key': import.meta.env.VITE_PUSH_NOTIFICATION_API_KEY || ''
+            }
+          });
+        } catch (notifError) {
+          console.error("Error sending deletion notification:", notifError);
+          // Continue with deletion even if notification fails
+        }
+      }
+
       const { error } = await supabase.from("events").delete().eq("id", id);
 
       if (error) throw error;
