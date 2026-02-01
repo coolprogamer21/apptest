@@ -11,6 +11,7 @@ import { useEvents } from "@/hooks/useEvents";
 import { useRole } from "@/hooks/useRole";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { RSVPButtons } from "@/components/RSVPButtons";
+import { RSVPAttendees } from "@/components/admin/RSVPAttendees";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useEffect, useState } from "react";
 import type { Event } from "@/hooks/useEvents";
@@ -143,6 +144,11 @@ export default function EventDetails() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Admin-only RSVP attendees section */}
+        {isPastor && (
+          <RSVPAttendees eventId={event.id} />
+        )}
         </div>
       </PageTransition>
     </Layout>
