@@ -96,25 +96,9 @@ export default function Live() {
               <div className="space-y-2 text-sm text-muted-foreground">
                 <div className="flex justify-between">
                   <span>Sunday Morning</span>
-                  <span className="font-medium text-foreground">10:30 AM</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Wednesday Evening</span>
-                  <span className="font-medium text-foreground">7:00 PM</span>
+                  <span className="font-medium text-foreground">9:45 AM</span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Tips */}
-          <Card className="bg-muted/50">
-            <CardContent className="p-4 sm:p-6">
-              <h3 className="font-semibold text-foreground mb-2">Tips for Watching</h3>
-              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                <li>Subscribe to our channel to get notified when we go live</li>
-                <li>Join the live chat to connect with other viewers</li>
-                <li>Watch previous services in our video archive</li>
-              </ul>
             </CardContent>
           </Card>
         </div>
