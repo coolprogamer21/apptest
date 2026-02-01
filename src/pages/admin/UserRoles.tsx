@@ -148,8 +148,7 @@ export default function UserRoles() {
 
   const filteredUsers = users.filter(
     (user) =>
-      user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase())
+      user.full_name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const pastorCount = users.filter((u) => u.role === "pastor").length;
@@ -234,7 +233,7 @@ export default function UserRoles() {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name or email..."
+                  placeholder="Search by name..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9"
@@ -248,7 +247,6 @@ export default function UserRoles() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
-                    <TableHead>Email</TableHead>
                     <TableHead>Current Role</TableHead>
                     <TableHead className="w-[180px]">Change Role</TableHead>
                   </TableRow>
@@ -264,11 +262,8 @@ export default function UserRoles() {
                               {getInitials(user.full_name)}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="font-medium">{user.full_name || "—"}</span>
+                          <span className="font-medium">{user.full_name || "Unknown User"}</span>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {user.email || "—"}
                       </TableCell>
                       <TableCell>
                         <Badge
@@ -298,7 +293,7 @@ export default function UserRoles() {
                   ))}
                   {filteredUsers.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">
                         No users found
                       </TableCell>
                     </TableRow>
@@ -321,10 +316,7 @@ export default function UserRoles() {
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium truncate">
-                          {user.full_name || "Unknown"}
-                        </p>
-                        <p className="text-sm text-muted-foreground truncate">
-                          {user.email || "No email"}
+                          {user.full_name || "Unknown User"}
                         </p>
                         <Badge
                           variant={user.role === "pastor" ? "default" : "secondary"}
