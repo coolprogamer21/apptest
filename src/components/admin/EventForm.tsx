@@ -169,46 +169,30 @@ export function EventForm({
           )}
         />
 
-        <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-sm">Category</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="h-11">
-                      <SelectValue placeholder="Select a category" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="Worship">Worship</SelectItem>
-                    <SelectItem value="Study">Study</SelectItem>
-                    <SelectItem value="Youth">Youth</SelectItem>
-                    <SelectItem value="Fellowship">Fellowship</SelectItem>
-                    <SelectItem value="Outreach">Outreach</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage className="text-xs" />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="attendeeCount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-sm">Expected Attendance (Optional)</FormLabel>
+        <FormField
+          control={form.control}
+          name="category"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-sm">Category</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
-                  <Input type="number" placeholder="100" className="h-11" {...field} />
+                  <SelectTrigger className="h-11">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
                 </FormControl>
-                <FormMessage className="text-xs" />
-              </FormItem>
-            )}
-          />
-        </div>
+                <SelectContent>
+                  <SelectItem value="Worship">Worship</SelectItem>
+                  <SelectItem value="Study">Study</SelectItem>
+                  <SelectItem value="Youth">Youth</SelectItem>
+                  <SelectItem value="Fellowship">Fellowship</SelectItem>
+                  <SelectItem value="Outreach">Outreach</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage className="text-xs" />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}
