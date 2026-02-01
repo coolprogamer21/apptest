@@ -5,8 +5,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
-// OneSignal App ID - replace with your actual App ID from OneSignal dashboard
-const ONESIGNAL_APP_ID = '8e048f31-bd05-4d3b-9691-c59c8a2babec';
+// OneSignal App ID from your OneSignal dashboard
+const ONESIGNAL_APP_ID = 'a96f0bbf-4172-4107-b873-67d56efade81';
 
 export const useNativePushNotifications = () => {
   const [isRegistered, setIsRegistered] = useState(false);
@@ -16,30 +16,37 @@ export const useNativePushNotifications = () => {
 
   const isNativePlatform = Capacitor.isNativePlatform();
 
-  // Save OneSignal player ID to Supabase
-  const savePlayerIdToDatabase = useCallback(async (id: string) => {
+  // Save user's push subscription status to database
+  // We store a simple record indicating the user has notifications enabled
+  // OneSignal handles the actual device registration via Despia SDK
+  const saveSubscriptionToDatabase = useCallback(async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        console.warn('No user logged in, cannot save player ID');
+        console.warn('No user logged in, cannot save subscription');
         return;
       }
 
+      // Store a minimal record - OneSignal handles actual device tokens via Despia
       const { error } = await supabase.from('push_subscriptions').upsert({
         user_id: user.id,
-        subscription: { player_id: id },
+        subscription: { 
+          enabled: true, 
+          platform: 'native',
+          updated_at: new Date().toISOString()
+        },
       }, {
         onConflict: 'user_id',
       });
 
       if (error) {
-        console.error('Error saving player ID:', error);
+        console.error('Error saving subscription:', error);
         throw error;
       }
 
-      console.log('OneSignal player ID saved to database');
+      console.log('Push subscription status saved to database');
     } catch (error) {
-      console.error('Failed to save player ID:', error);
+      console.error('Failed to save subscription:', error);
     }
   }, []);
 
@@ -87,13 +94,13 @@ export const useNativePushNotifications = () => {
   useEffect(() => {
     if (!isNativePlatform) return;
 
-    // Registration success - save token as player_id for OneSignal compatibility
+    // Registration success - Despia SDK handles the actual OneSignal registration
     const registrationListener = PushNotifications.addListener('registration', async (token: Token) => {
       console.log('Push registration success, token:', token.value);
       setPlayerId(token.value);
       setIsRegistered(true);
-      // Store the FCM/APNs token - OneSignal will use this when properly configured
-      await savePlayerIdToDatabase(token.value);
+      // Save subscription status to database for notification preference filtering
+      await saveSubscriptionToDatabase();
     });
 
     // Registration error
@@ -148,7 +155,7 @@ export const useNativePushNotifications = () => {
       foregroundListener.then(l => l.remove());
       actionListener.then(l => l.remove());
     };
-  }, [isNativePlatform, savePlayerIdToDatabase, navigate, initializePushNotifications]);
+  }, [isNativePlatform, saveSubscriptionToDatabase, navigate, initializePushNotifications]);
 
   // Register for push notifications
   const register = useCallback(async () => {
