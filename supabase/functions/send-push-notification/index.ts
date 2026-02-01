@@ -70,7 +70,6 @@ async function sendOneSignalNotification(
         headings: { en: title },
         contents: { en: message },
         data: data,
-        android_channel_id: 'default',
         ios_sound: 'default',
         android_sound: 'default',
       }),
