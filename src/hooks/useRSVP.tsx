@@ -43,21 +43,20 @@ export const useRSVP = (eventId?: string) => {
         setUserRSVP(userRsvpData as RSVP | null);
       }
 
-      // Fetch all RSVPs for counts
-      const { data: allRsvps, error: countError } = await supabase
-        .from("event_rsvps")
-        .select("status")
-        .eq("event_id", eventId);
+      // Fetch RSVP counts using security definer function (doesn't expose individual RSVPs)
+      const { data: countsData, error: countError } = await supabase
+        .rpc("get_event_rsvp_counts", { event_uuid: eventId });
 
       if (countError) throw countError;
 
-      const counts = { attending: 0, maybe: 0, declined: 0 };
-      allRsvps?.forEach((rsvp) => {
-        if (rsvp.status === "attending" || rsvp.status === "maybe" || rsvp.status === "declined") {
-          counts[rsvp.status]++;
-        }
-      });
-      setRsvpCounts(counts);
+      if (countsData && typeof countsData === 'object' && !Array.isArray(countsData)) {
+        const counts = countsData as { attending?: number; maybe?: number; declined?: number };
+        setRsvpCounts({
+          attending: Number(counts.attending) || 0,
+          maybe: Number(counts.maybe) || 0,
+          declined: Number(counts.declined) || 0,
+        });
+      }
     } catch (error) {
       console.error("Error fetching RSVP:", error);
     } finally {
