@@ -22,46 +22,51 @@ export const BottomNavigation = () => {
   return (
     <nav 
       className="fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
-      style={{ paddingBottom: 'calc(var(--safe-area-bottom) + 1rem)' }}
+      style={{ paddingBottom: 'calc(var(--safe-area-bottom) + 0.75rem)' }}
     >
-      <div className="px-4">
+      <div className="px-3 sm:px-4">
         <div className="max-w-md mx-auto">
-          <div className="flex items-center justify-around h-14 sm:h-16 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 border border-border/50 rounded-full shadow-lg shadow-primary/5">
-            {navItems.map((item) => (
+          <div className="flex items-center justify-around h-16 sm:h-[68px] bg-card/95 backdrop-blur-2xl supports-[backdrop-filter]:bg-card/85 border border-border/30 rounded-[20px] shadow-xl shadow-primary/10">
+            {navItems.map((item, index) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 className={cn(
-                  "flex flex-col items-center justify-center flex-1 h-full text-muted-foreground transition-all duration-200",
+                  "flex flex-col items-center justify-center flex-1 h-full text-muted-foreground transition-all duration-300 ease-out",
                   "hover:text-primary active:scale-90"
                 )}
                 activeClassName="text-primary"
                 onClick={handleNavClick}
               >
                 {({ isActive }) => (
-                  <>
+                  <div className="relative flex flex-col items-center">
+                    {/* Active indicator dot */}
+                    {isActive && (
+                      <div className="absolute -top-1 w-1 h-1 bg-primary rounded-full animate-scale-in" />
+                    )}
                     <div
                       className={cn(
-                        "flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200",
-                        isActive && "bg-primary/10"
+                        "flex items-center justify-center w-11 h-11 rounded-2xl transition-all duration-300 ease-out",
+                        isActive ? "bg-primary/15 scale-105" : "hover:bg-muted/50"
                       )}
                     >
                       <item.icon
                         className={cn(
-                          "h-5 w-5 transition-all duration-200",
+                          "h-5 w-5 transition-all duration-300 ease-out",
                           isActive && "scale-110"
                         )}
+                        strokeWidth={isActive ? 2.5 : 2}
                       />
                     </div>
                     <span
                       className={cn(
-                        "text-[10px] font-medium transition-all duration-200 -mt-1",
-                        isActive ? "opacity-100" : "opacity-0 h-0"
+                        "text-[10px] font-semibold transition-all duration-300 ease-out mt-0.5",
+                        isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1 h-0 overflow-hidden"
                       )}
                     >
                       {item.label}
                     </span>
-                  </>
+                  </div>
                 )}
               </NavLink>
             ))}
