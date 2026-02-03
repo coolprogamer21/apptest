@@ -302,6 +302,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      trigger_event_reminders: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "pastor" | "member"

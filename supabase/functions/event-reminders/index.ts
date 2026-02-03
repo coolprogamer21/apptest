@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key',
 };
 
 // Reminder time mappings in minutes
@@ -14,9 +14,39 @@ const reminderTimeMinutes: Record<string, number> = {
   '1 day': 1440,
 };
 
+// Validate API key for cron/internal use
+function validateApiKey(req: Request): boolean {
+  const apiKey = req.headers.get('x-api-key');
+  const expectedKey = Deno.env.get('PUSH_NOTIFICATION_API_KEY');
+  
+  if (!expectedKey) {
+    console.error('PUSH_NOTIFICATION_API_KEY secret is not configured');
+    return false;
+  }
+  
+  const trimmedApiKey = apiKey?.trim();
+  const trimmedExpectedKey = expectedKey.trim();
+  
+  if (!trimmedApiKey || trimmedApiKey !== trimmedExpectedKey) {
+    console.warn('API key validation failed');
+    return false;
+  }
+  
+  return true;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Validate API key for security
+  if (!validateApiKey(req)) {
+    console.warn('Unauthorized event-reminders request');
+    return new Response(
+      JSON.stringify({ error: 'Unauthorized' }),
+      { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
