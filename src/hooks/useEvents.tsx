@@ -120,15 +120,16 @@ export const useEvents = () => {
       // Get event details before deletion for the notification
       const { data: eventData } = await getEventById(id);
 
-      // Send push notification about deletion before removing the event
+      // Send push notification about deletion using 'event_cancelled' type
+      // (event_deleted is not in the database enum, so we use event_cancelled)
       if (eventData) {
         try {
           await supabase.functions.invoke('send-push-notification', {
             body: {
               event_id: id,
-              title: `Event Deleted: ${eventData.title}`,
+              title: `Event Cancelled: ${eventData.title}`,
               message: 'This event has been removed from the calendar',
-              type: 'event_deleted'
+              type: 'event_cancelled'
             }
           });
         } catch (notifError) {

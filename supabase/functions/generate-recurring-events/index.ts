@@ -95,10 +95,17 @@ serve(async (req) => {
     }
 
     const generatedEvents: any[] = [];
+    const skippedEvents: string[] = [];
     const today = new Date();
     const lookAheadDays = 60; // Generate events for the next 60 days
 
     for (const event of recurringEvents || []) {
+      // Validate parent event is still active before creating instances
+      if (event.status !== 'active') {
+        console.log(`Skipping inactive parent event: ${event.title} (status: ${event.status})`);
+        skippedEvents.push(event.title);
+        continue;
+      }
       const eventDate = new Date(event.date);
       const endDate = event.recurrence_end_date ? new Date(event.recurrence_end_date) : null;
       
@@ -153,10 +160,14 @@ serve(async (req) => {
 
     console.log(`Generated ${generatedEvents.length} new event instances`);
 
+    // Log invocation summary for audit trail
+    console.log(`Recurring events generation completed: ${generatedEvents.length} created, ${skippedEvents.length} skipped`);
+
     return new Response(
       JSON.stringify({
         success: true,
         generated: generatedEvents.length,
+        skipped: skippedEvents.length,
         events: generatedEvents,
       }),
       {

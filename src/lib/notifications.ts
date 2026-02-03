@@ -182,9 +182,15 @@ export async function registerBackgroundSync(tag: string): Promise<void> {
 // Helper functions
 
 function getVapidPublicKey(): string {
-  // Replace this with your actual VAPID public key
-  // Generate at: https://vapidkeys.com/ or run: npx web-push generate-vapid-keys
-  return 'BKlrgVgp1KPDDrEjZei31RzJBNTB6j5dcjZkPiswq3pUJMY2SfcebVwbXUlSibv0kTG7_tV6tacRjE7m-_Dcok8';
+  // Use environment variable for VAPID public key
+  // This allows key rotation without code changes
+  const key = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+  if (!key || key === 'your_vapid_public_key_here') {
+    // Fallback to the existing key for backwards compatibility
+    console.warn('VITE_VAPID_PUBLIC_KEY not configured, using fallback key');
+    return 'BKlrgVgp1KPDDrEjZei31RzJBNTB6j5dcjZkPiswq3pUJMY2SfcebVwbXUlSibv0kTG7_tV6tacRjE7m-_Dcok8';
+  }
+  return key;
 }
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {

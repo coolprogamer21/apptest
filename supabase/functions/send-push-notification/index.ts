@@ -6,7 +6,8 @@ const corsHeaders = {
 };
 
 // Input validation schema
-const notificationTypes = ['event_created', 'event_updated', 'event_cancelled', 'event_reminder', 'event_deleted'] as const;
+// Note: Must match database enum public.notification_type
+const notificationTypes = ['event_created', 'event_updated', 'event_cancelled', 'event_reminder'] as const;
 type NotificationType = typeof notificationTypes[number];
 
 interface PushNotificationRequest {
@@ -228,7 +229,6 @@ Deno.serve(async (req) => {
         case 'event_updated': return pref.event_updated;
         case 'event_cancelled': return pref.event_cancelled;
         case 'event_reminder': return pref.event_reminder;
-        case 'event_deleted': return pref.event_cancelled; // Use event_cancelled preference for deletions
         default: return true;
       }
     });
