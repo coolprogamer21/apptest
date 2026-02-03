@@ -72,7 +72,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    // Clear local state first, regardless of API success
+    setSession(null);
+    setUser(null);
+    
+    try {
+      await supabase.auth.signOut();
+    } catch (error) {
+      // Session might already be invalid, but we still want to clear local state
+      console.log("Sign out completed (session may have already expired)");
+    }
+    
     navigate(ROUTES.LOGIN);
   };
 
