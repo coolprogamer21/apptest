@@ -52,35 +52,35 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[260px] sm:w-[280px] p-4 sm:p-6 rounded-r-2xl">
-        <SheetHeader className="pb-2">
-          <SheetTitle className="text-left text-lg">Menu</SheetTitle>
+      <SheetContent side="left" className="w-[280px] sm:w-[300px] p-4 sm:p-6 rounded-r-3xl border-r-0 shadow-2xl">
+        <SheetHeader className="pb-3">
+          <SheetTitle className="text-left text-lg font-bold">Menu</SheetTitle>
         </SheetHeader>
         
         {/* User Profile Section */}
-        <div className="mt-3 mb-4">
+        <div className="mt-4 mb-5 animate-fade-in">
           {profileLoading || roleLoading ? (
-            <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg bg-muted/50">
-              <Skeleton className="h-9 w-9 rounded-full" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-3 w-14" />
+            <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-gradient-to-r from-muted/50 to-muted/30">
+              <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-5 w-16 rounded-full" />
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3 px-2 py-2.5 rounded-lg bg-muted/50">
-              <Avatar className="h-9 w-9 sm:h-10 sm:w-10">
+            <div className="flex items-center gap-3 px-3 py-3 rounded-xl bg-gradient-to-r from-primary/10 to-secondary/5 border border-primary/10">
+              <Avatar className="h-10 w-10 sm:h-11 sm:w-11 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
                 <AvatarImage src={profile?.avatar_url || undefined} alt={profile?.full_name || "User"} />
-                <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
                   {getInitials(profile?.full_name)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">
+                <p className="font-semibold text-sm truncate text-foreground">
                   {profile?.full_name || "User"}
                 </p>
                 {role && (
-                  <Badge variant={role === "pastor" ? "default" : "secondary"} className="text-[10px] mt-1 h-5">
+                  <Badge variant={role === "pastor" ? "default" : "secondary"} className="text-[10px] mt-1.5 h-5 font-medium">
                     {role.charAt(0).toUpperCase() + role.slice(1)}
                   </Badge>
                 )}
@@ -94,8 +94,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
         <div className="flex flex-col gap-1 mt-4">
           <NavLink
             to={ROUTES.HOME}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-            activeClassName="bg-primary/20 text-primary"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-all duration-200 active:scale-[0.98]"
+            activeClassName="bg-primary/15 text-primary font-semibold"
             onClick={handleNavClick}
           >
             <Home className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -104,12 +104,12 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           
           {isAdmin && (
             <>
-              <Separator className="my-2" />
-              <p className="px-3 text-xs text-muted-foreground font-medium mb-1">Admin</p>
+              <Separator className="my-3" />
+              <p className="px-3 text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Admin</p>
               <NavLink
                 to={ROUTES.ADMIN_EVENTS}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-                activeClassName="bg-primary/20 text-primary"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-all duration-200 active:scale-[0.98]"
+                activeClassName="bg-primary/15 text-primary font-semibold"
                 onClick={handleNavClick}
               >
                 <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -117,8 +117,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
               </NavLink>
               <NavLink
                 to={ROUTES.ADMIN_USER_ROLES}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-                activeClassName="bg-primary/20 text-primary"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-all duration-200 active:scale-[0.98]"
+                activeClassName="bg-primary/15 text-primary font-semibold"
                 onClick={handleNavClick}
               >
                 <Users className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -127,16 +127,16 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
             </>
           )}
           
-          <Separator className="my-2" />
+          <Separator className="my-3" />
           
           <NavLink
             to={ROUTES.PROFILE}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent transition-colors active:scale-[0.98]"
-            activeClassName="bg-primary/20 text-primary"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-accent transition-all duration-200 active:scale-[0.98]"
+            activeClassName="bg-primary/15 text-primary font-semibold"
             onClick={handleNavClick}
           >
             <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="text-sm">Settings</span>
+            <span className="font-medium text-sm">Settings</span>
           </NavLink>
         </div>
       </SheetContent>

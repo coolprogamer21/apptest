@@ -79,18 +79,30 @@ export default function Login() {
     );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 via-background to-secondary/5 px-4 py-8">
-      <Card className="w-full max-w-md animate-fade-in shadow-lg">
-        <CardHeader className="text-center space-y-1 pb-4 sm:pb-6">
-          <CardTitle className="text-xl sm:text-2xl font-bold text-primary">Williamsport Assembly</CardTitle>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-secondary/10 px-4 py-8 overflow-hidden">
+      {/* Decorative background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-float" />
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/10 rounded-full blur-3xl animate-float" style={{ animationDelay: '1.5s' }} />
+      </div>
+      
+      <Card className="relative w-full max-w-md animate-scale-in shadow-xl border-border/50 backdrop-blur-sm">
+        <CardHeader className="text-center space-y-3 pb-4 sm:pb-6">
+          {/* Animated logo container */}
+          <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg animate-bounce-in">
+            <span className="text-2xl sm:text-3xl font-bold text-primary-foreground">W</span>
+          </div>
+          <CardTitle className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            Williamsport Assembly
+          </CardTitle>
         </CardHeader>
-        <CardContent className="px-4 sm:px-6 pb-6">
-          <Tabs defaultValue="login">
-            <TabsList className="grid w-full grid-cols-2 mb-4 h-10 sm:h-11">
-              <TabsTrigger value="login" className="text-sm sm:text-base">
+        <CardContent className="px-4 sm:px-6 pb-6 animate-fade-in-up" style={{ animationDelay: '0.3s' }}>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6 h-11 sm:h-12 p-1 bg-muted/50">
+              <TabsTrigger value="login" className="text-sm sm:text-base font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all duration-300">
                 Sign In
               </TabsTrigger>
-              <TabsTrigger value="signup" className="text-sm sm:text-base">
+              <TabsTrigger value="signup" className="text-sm sm:text-base font-medium data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all duration-300">
                 Sign Up
               </TabsTrigger>
             </TabsList>
@@ -117,13 +129,17 @@ export default function Login() {
                       <FormItem>
                         <FormLabel className="text-sm">Password</FormLabel>
                         <FormControl>
-                          <Input type="password" className="h-11" {...field} disabled={isLoading} />
+                      <Input type="password" className="h-11 transition-all duration-200 focus:ring-2 focus:ring-primary/20" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage className="text-xs" />
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full h-11 text-sm sm:text-base" disabled={isLoading}>
+                  <Button 
+                    type="submit" 
+                    className="w-full h-11 text-sm sm:text-base font-medium shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0" 
+                    disabled={isLoading}
+                  >
                     {isLoading ? <LoadingSpinner size="sm" /> : "Sign In"}
                   </Button>
                 </form>
