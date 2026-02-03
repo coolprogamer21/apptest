@@ -87,12 +87,8 @@ export default function Login() {
       </div>
       
       <Card className="relative w-full max-w-md animate-scale-in shadow-xl border-border/50 backdrop-blur-sm">
-        <CardHeader className="text-center space-y-3 pb-4 sm:pb-6">
-          {/* Animated logo container */}
-          <div className="mx-auto w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg animate-bounce-in">
-            <span className="text-2xl sm:text-3xl font-bold text-primary-foreground">W</span>
-          </div>
-          <CardTitle className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent animate-fade-in" style={{ animationDelay: '0.2s' }}>
+        <CardHeader className="text-center space-y-2 pb-4 sm:pb-6">
+          <CardTitle className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-primary via-primary to-secondary bg-clip-text text-transparent animate-fade-in">
             Williamsport Assembly
           </CardTitle>
         </CardHeader>
