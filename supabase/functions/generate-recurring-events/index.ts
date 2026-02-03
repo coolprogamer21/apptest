@@ -77,6 +77,23 @@ serve(async (req) => {
 
     console.log(`Found ${recurringEvents?.length || 0} recurring events`);
 
+    // Rate limiting: prevent processing too many events at once
+    const MAX_RECURRING_EVENTS = 50;
+    if (recurringEvents && recurringEvents.length > MAX_RECURRING_EVENTS) {
+      console.warn(`Too many recurring events to process (${recurringEvents.length}), limiting to ${MAX_RECURRING_EVENTS}`);
+      return new Response(
+        JSON.stringify({ 
+          error: "Too many recurring events to process at once", 
+          count: recurringEvents.length,
+          limit: MAX_RECURRING_EVENTS 
+        }),
+        { 
+          status: 429, 
+          headers: { ...corsHeaders, "Content-Type": "application/json" } 
+        }
+      );
+    }
+
     const generatedEvents: any[] = [];
     const today = new Date();
     const lookAheadDays = 60; // Generate events for the next 60 days
