@@ -40,10 +40,6 @@ export const BottomNavigation = () => {
               >
                 {({ isActive }) => (
                   <div className="relative flex flex-col items-center">
-                    {/* Active indicator dot */}
-                    {isActive && (
-                      <div className="absolute -top-1 w-1 h-1 bg-primary rounded-full animate-scale-in" />
-                    )}
                     <div
                       className={cn(
                         "flex items-center justify-center w-11 h-11 rounded-2xl transition-all duration-300 ease-out",
