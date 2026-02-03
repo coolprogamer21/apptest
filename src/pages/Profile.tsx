@@ -116,7 +116,6 @@ export default function Profile() {
 
   const handleLogout = async () => {
     await signOut();
-    navigate(ROUTES.LOGIN);
   };
 
   const getInitials = () => {
@@ -300,7 +299,7 @@ export default function Profile() {
                   Logout
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="max-w-[90vw] sm:max-w-lg mx-4">
+              <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
                   <AlertDialogDescription>
