@@ -42,10 +42,8 @@ export const BottomNavigation = () => {
                   <div className="relative flex flex-col items-center">
                     <div
                       className={cn(
-                        "flex items-center justify-center w-11 h-11 rounded-2xl transition-all duration-300 ease-out",
-                        isActive
-                          ? "bg-primary/15 scale-105 shadow-[0_0_12px_3px_hsl(var(--primary)/0.25)]"
-                          : "hover:bg-muted/50"
+                        "flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 ease-out",
+                        isActive ? "bg-primary/15" : "hover:bg-muted/50"
                       )}
                     >
                       <item.icon
