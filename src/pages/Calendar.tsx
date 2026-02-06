@@ -14,7 +14,7 @@ export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [view, setView] = useState<CalendarView>("month");
-  const { events, loading, refetch } = useEvents();
+  const { events, loading, refetch } = useEvents({ includeStarted: true });
 
   const handlePrevious = () => {
     switch (view) {

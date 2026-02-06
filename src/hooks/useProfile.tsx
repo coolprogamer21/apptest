@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -14,31 +14,24 @@ export interface Profile {
 
 export const useProfile = () => {
   const { user } = useAuth();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const fetchProfile = async () => {
-    if (!user) return;
-
-    try {
+  const { data: profile = null, isLoading: loading } = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
-        .eq("id", user.id)
-        .single();
+        .eq("id", user!.id)
+        .maybeSingle();
 
       if (error) throw error;
-      setProfile(data);
-    } catch (error) {
-      console.error("Error fetching profile:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProfile();
-  }, [user]);
+      return data as Profile | null;
+    },
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
   const updateProfile = async (updates: Partial<Profile>) => {
     if (!user) return;
@@ -50,8 +43,8 @@ export const useProfile = () => {
         .eq("id", user.id);
 
       if (error) throw error;
-      
-      await fetchProfile();
+
+      queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
       toast.success("Profile updated successfully!");
     } catch (error: any) {
       console.error("Error updating profile:", error);
@@ -59,10 +52,11 @@ export const useProfile = () => {
     }
   };
 
-  return {
-    profile,
-    loading,
-    updateProfile,
-    refetch: fetchProfile,
+  const refetch = () => {
+    if (user) {
+      queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
+    }
   };
+
+  return { profile, loading, updateProfile, refetch };
 };
