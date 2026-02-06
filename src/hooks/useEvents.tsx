@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -22,55 +23,46 @@ export interface Event {
   parent_event_id: string | null;
 }
 
-export const useEvents = () => {
+const fetchAllActiveEvents = async (): Promise<Event[]> => {
+  const { data, error } = await supabase
+    .from("events")
+    .select("*")
+    .eq("status", "active")
+    .order("date", { ascending: true })
+    .order("time", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+};
+
+export const useEvents = ({ includeStarted = false }: { includeStarted?: boolean } = {}) => {
   const { user } = useAuth();
-  const [events, setEvents] = useState<Event[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  const filterStartedEvents = (eventList: Event[]) => {
-    const now = new Date();
-    return eventList.filter((event) => {
-      const eventDateTime = new Date(`${event.date}T${event.time}`);
-      return eventDateTime > now;
-    });
-  };
+  const { data: allEvents = [], isLoading: loading } = useQuery({
+    queryKey: ["events"],
+    queryFn: fetchAllActiveEvents,
+    staleTime: 2 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
-  const fetchEvents = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("events")
-        .select("*")
-        .eq("status", "active")
-        .order("date", { ascending: true })
-        .order("time", { ascending: true });
+  // Filter out started events unless includeStarted is true
+  const events = includeStarted
+    ? allEvents
+    : allEvents.filter((event) => {
+        const eventDateTime = new Date(`${event.date}T${event.time}`);
+        return eventDateTime > new Date();
+      });
 
-      if (error) throw error;
-      // Filter out events that have already started
-      setEvents(filterStartedEvents(data || []));
-    } catch (error) {
-      console.error("Error fetching events:", error);
-      toast.error("Failed to load events");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Realtime subscription
   useEffect(() => {
-    fetchEvents();
-
-    // Set up realtime subscription
     const channel = supabase
       .channel("events-changes")
       .on(
         "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "events",
-        },
-        (payload) => {
-          console.log("Event change detected:", payload);
-          fetchEvents();
+        { event: "*", schema: "public", table: "events" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["events"] });
         }
       )
       .subscribe();
@@ -78,7 +70,7 @@ export const useEvents = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [queryClient]);
 
   const createEvent = async (eventData: Omit<Event, "id" | "created_at" | "updated_at" | "created_by" | "status" | "parent_event_id">) => {
     try {
@@ -117,11 +109,8 @@ export const useEvents = () => {
 
   const deleteEvent = async (id: string) => {
     try {
-      // Get event details before deletion for the notification
       const { data: eventData } = await getEventById(id);
 
-      // Send push notification about deletion using 'event_cancelled' type
-      // (event_deleted is not in the database enum, so we use event_cancelled)
       if (eventData) {
         try {
           await supabase.functions.invoke('send-push-notification', {
@@ -134,7 +123,6 @@ export const useEvents = () => {
           });
         } catch (notifError) {
           console.error("Error sending deletion notification:", notifError);
-          // Continue with deletion even if notification fails
         }
       }
 
@@ -181,6 +169,6 @@ export const useEvents = () => {
     deleteEvent,
     getEventById,
     getUpcomingEvents,
-    refetch: fetchEvents,
+    refetch: () => queryClient.invalidateQueries({ queryKey: ["events"] }),
   };
 };

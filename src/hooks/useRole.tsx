@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -6,44 +6,28 @@ type AppRole = "pastor" | "member";
 
 export const useRole = () => {
   const { user } = useAuth();
-  const [role, setRole] = useState<AppRole | null>(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchRole = async () => {
-      if (!user) {
-        setRole(null);
-        setLoading(false);
-        return;
-      }
+  const { data: role = null, isLoading: loading } = useQuery({
+    queryKey: ["user-role", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .maybeSingle();
 
-      try {
-        const { data, error } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .single();
-
-        if (error) throw error;
-        setRole(data?.role as AppRole);
-      } catch (error) {
-        console.error("Error fetching role:", error);
-        setRole(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRole();
-  }, [user]);
-
-  const isPastor = role === "pastor";
-  const isMember = role === "member";
+      if (error) throw error;
+      return (data?.role as AppRole) ?? null;
+    },
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000,
+  });
 
   return {
     role,
-    isPastor,
-    isMember,
-    loading,
+    isPastor: role === "pastor",
+    isMember: role === "member",
+    loading: !!user && loading,
   };
 };
