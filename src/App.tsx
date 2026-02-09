@@ -26,6 +26,12 @@ import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
+
+const BackButtonHandler = () => {
+  useAndroidBackButton();
+  return null;
+};
 
 const queryClient = new QueryClient();
 
@@ -38,6 +44,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             
+            <BackButtonHandler />
             <Routes>
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
