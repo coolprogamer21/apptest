@@ -96,13 +96,13 @@ export async function showLocalNotification(title: string, options?: Notificatio
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.ready;
       await registration.showNotification(title, {
-        icon: '/icon-192.png',
+        icon: '/notification-icon.jpg',
         badge: '/icon-192.png',
         ...options
       });
     } else {
       new Notification(title, {
-        icon: '/icon-192.png',
+        icon: '/notification-icon.jpg',
         ...options
       });
     }

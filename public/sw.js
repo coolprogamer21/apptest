@@ -117,7 +117,7 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Williamsport AG';
   const options = {
     body: data.message || 'New notification',
-    icon: '/icon-192.png',
+    icon: '/notification-icon.jpg',
     badge: '/icon-192.png',
     data: {
       url: data.url || '/',
