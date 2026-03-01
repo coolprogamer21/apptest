@@ -23,10 +23,7 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   const monthEnd = endOfMonth(currentDate);
   const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
-  // Get the day of week for the first day (0 = Sunday)
   const startDayOfWeek = monthStart.getDay();
-  
-  // Add empty cells for days before the month starts
   const emptyDays = Array(startDayOfWeek).fill(null);
 
   const getEventsForDay = (date: Date) => {
@@ -44,25 +41,30 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
     }
   };
 
+  const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dayLabelsShort = ["S", "M", "T", "W", "T", "F", "S"];
+
   return (
     <>
-      <div className="space-y-2 sm:space-y-4">
+      <div className="bg-card rounded-2xl border border-border/50 shadow-sm overflow-hidden">
         {/* Day headers */}
-        <div className="grid grid-cols-7 gap-0.5 sm:gap-2 text-center">
-          {["S", "M", "T", "W", "T", "F", "S"].map((day, index) => (
-            <div key={`${day}-${index}`} className="text-[10px] sm:text-sm font-semibold text-muted-foreground py-1 sm:py-2">
-              <span className="sm:hidden">{day}</span>
-              <span className="hidden sm:inline">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][index]}</span>
+        <div className="grid grid-cols-7 border-b border-border/50 bg-muted/30">
+          {dayLabels.map((day, index) => (
+            <div key={`${day}-${index}`} className="text-center py-2.5 sm:py-3">
+              <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="sm:hidden">{dayLabelsShort[index]}</span>
+                <span className="hidden sm:inline">{day}</span>
+              </span>
             </div>
           ))}
         </div>
 
         {/* Calendar grid */}
-        <div className="grid grid-cols-7 gap-0.5 sm:gap-2">
+        <div className="grid grid-cols-7">
           {emptyDays.map((_, index) => (
-            <div key={`empty-${index}`} className="aspect-square sm:min-h-[80px] md:min-h-[100px]" />
+            <div key={`empty-${index}`} className="aspect-square sm:min-h-[80px] md:min-h-[100px] border-b border-r border-border/20" />
           ))}
-          {daysInMonth.map((date) => {
+          {daysInMonth.map((date, index) => {
             const isSelected = selectedDate && isSameDay(date, selectedDate);
             const isCurrentDay = isToday(date);
             const dayEvents = getEventsForDay(date);
@@ -73,43 +75,50 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
                 key={date.toISOString()}
                 onClick={() => handleDayClick(date, dayEvents)}
                 className={cn(
-                  "aspect-square sm:aspect-auto sm:min-h-[80px] md:min-h-[100px] rounded-md sm:rounded-lg flex flex-col items-center sm:items-start p-0.5 sm:p-2 relative transition-all border",
-                  "hover:bg-accent active:scale-95 sm:active:scale-100",
-                  isSelected && "bg-primary/10 border-primary",
-                  isCurrentDay && !isSelected && "border-2 border-primary",
-                  !isSelected && !isCurrentDay && "border-border",
+                  "aspect-square sm:aspect-auto sm:min-h-[80px] md:min-h-[100px] flex flex-col items-center sm:items-start p-1 sm:p-2 relative transition-all duration-200 border-b border-r border-border/20",
+                  "hover:bg-primary/5 active:scale-95 sm:active:scale-100",
+                  isSelected && "bg-primary/10",
                   !isSameMonth(date, currentDate) && "text-muted-foreground opacity-50",
                   hasEvents && "cursor-pointer"
                 )}
               >
                 <span className={cn(
-                  "text-xs sm:text-sm font-medium",
-                  isCurrentDay && "bg-primary text-primary-foreground rounded-full w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center text-[10px] sm:text-sm"
+                  "text-xs sm:text-sm font-medium inline-flex items-center justify-center",
+                  isCurrentDay && "bg-primary text-primary-foreground rounded-full w-6 h-6 sm:w-7 sm:h-7 text-[11px] sm:text-sm font-bold",
+                  isSelected && !isCurrentDay && "bg-primary/20 text-primary rounded-full w-6 h-6 sm:w-7 sm:h-7 text-[11px] sm:text-sm"
                 )}>
                   {format(date, "d")}
                 </span>
                 
-                {/* Mobile: Just show dot indicators */}
+                {/* Mobile: dot indicators */}
                 {hasEvents && (
-                  <div className="sm:hidden flex gap-0.5 mt-0.5">
-                    {dayEvents.slice(0, 3).map((event, i) => (
+                  <div className="sm:hidden flex gap-0.5 mt-1">
+                    {dayEvents.slice(0, 3).map((event) => (
                       <div
                         key={event.id}
-                        className="w-1 h-1 rounded-full bg-primary"
+                        className={cn(
+                          "w-1.5 h-1.5 rounded-full",
+                          event.status === "cancelled" ? "bg-destructive" : "bg-primary"
+                        )}
                       />
                     ))}
                     {dayEvents.length > 3 && (
-                      <span className="text-[8px] text-muted-foreground">+</span>
+                      <span className="text-[7px] text-muted-foreground font-bold">+{dayEvents.length - 3}</span>
                     )}
                   </div>
                 )}
 
-                {/* Desktop: Show event titles */}
+                {/* Desktop: event chips */}
                 <div className="hidden sm:block w-full space-y-0.5 overflow-hidden mt-1">
                   {dayEvents.slice(0, 2).map((event) => (
                     <div
                       key={event.id}
-                      className="text-[10px] md:text-xs bg-primary/20 text-primary rounded px-1 py-0.5 truncate"
+                      className={cn(
+                        "text-[10px] md:text-xs rounded-md px-1.5 py-0.5 truncate font-medium",
+                        event.status === "cancelled"
+                          ? "bg-destructive/15 text-destructive line-through"
+                          : "bg-primary/15 text-primary"
+                      )}
                       title={`${event.title} - ${formatTime12Hour(event.time)}`}
                     >
                       <span className="hidden md:inline">{formatTime12Hour(event.time)} </span>
@@ -117,7 +126,7 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
                     </div>
                   ))}
                   {dayEvents.length > 2 && (
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="text-[10px] text-muted-foreground font-medium pl-1">
                       +{dayEvents.length - 2} more
                     </div>
                   )}

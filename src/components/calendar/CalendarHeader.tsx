@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
 import { useHaptics } from "@/hooks/useHaptics";
+import { cn } from "@/lib/utils";
 
 export type CalendarView = "month" | "week" | "day";
 
@@ -58,51 +58,68 @@ export const CalendarHeader = ({
     onRefresh?.();
   };
 
-  const handleViewChange = (v: string) => {
+  const handleViewChange = (v: CalendarView) => {
     selectionFeedback();
-    onViewChange(v as CalendarView);
+    onViewChange(v);
   };
 
-  return (
-    <div className="space-y-3">
-      {/* Date display at top on mobile for prominence */}
-      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center sm:text-left">
-        {getDateDisplay()}
-      </h2>
+  const views: { value: CalendarView; label: string }[] = [
+    { value: "month", label: "Month" },
+    { value: "week", label: "Week" },
+    { value: "day", label: "Day" },
+  ];
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        {/* Navigation controls */}
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Button variant="outline" size="icon" onClick={handlePrevious} className="h-9 w-9">
-            <ChevronLeft className="h-4 w-4" />
+  return (
+    <div className="space-y-4">
+      {/* Top row: date + navigation */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" onClick={handlePrevious} className="h-9 w-9 rounded-full">
+            <ChevronLeft className="h-5 w-5" />
           </Button>
-          <Button variant="outline" onClick={handleToday} className="h-9 px-3 text-sm">
+          <h2 className="text-lg sm:text-xl font-bold text-foreground min-w-[160px] text-center">
+            {getDateDisplay()}
+          </h2>
+          <Button variant="ghost" size="icon" onClick={handleNext} className="h-9 w-9 rounded-full">
+            <ChevronRight className="h-5 w-5" />
+          </Button>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleToday}
+            className="h-8 px-3 text-xs font-semibold rounded-full border-primary/30 text-primary hover:bg-primary/10"
+          >
             Today
           </Button>
-          <Button variant="outline" size="icon" onClick={handleNext} className="h-9 w-9">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
           {onRefresh && (
-            <Button variant="ghost" size="icon" onClick={handleRefresh} className="h-9 w-9">
-              <RefreshCw className="h-4 w-4" />
+            <Button variant="ghost" size="icon" onClick={handleRefresh} className="h-8 w-8 rounded-full">
+              <RefreshCw className="h-3.5 w-3.5" />
             </Button>
           )}
         </div>
+      </div>
 
-        {/* View switcher tabs */}
-        <Tabs value={view} onValueChange={handleViewChange}>
-          <TabsList className="h-9">
-            <TabsTrigger value="month" className="text-xs sm:text-sm px-2 sm:px-3">
-              Month
-            </TabsTrigger>
-            <TabsTrigger value="week" className="text-xs sm:text-sm px-2 sm:px-3">
-              Week
-            </TabsTrigger>
-            <TabsTrigger value="day" className="text-xs sm:text-sm px-2 sm:px-3">
-              Day
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      {/* View switcher - pill style */}
+      <div className="flex items-center justify-center">
+        <div className="inline-flex items-center bg-muted rounded-full p-1 gap-0.5">
+          {views.map((v) => (
+            <button
+              key={v.value}
+              onClick={() => handleViewChange(v.value)}
+              className={cn(
+                "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200",
+                view === v.value
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
