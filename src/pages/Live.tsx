@@ -1,26 +1,41 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Radio, ExternalLink, RefreshCw } from "lucide-react";
+import { Radio, ExternalLink, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { PageTransition } from "@/components/PageTransition";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
 
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Williamsportassembly";
 
+interface LiveStatus {
+  isLive: boolean;
+  channelId?: string;
+  videoId?: string;
+  title?: string;
+  description?: string;
+  thumbnail?: string;
+  error?: string;
+}
+
+const fetchLiveStatus = async (): Promise<LiveStatus> => {
+  const { data, error } = await supabase.functions.invoke("check-youtube-live");
+  if (error) throw error;
+  return data as LiveStatus;
+};
+
 export default function Live() {
-  const [isLoading, setIsLoading] = useState(false);
+  const { data: liveStatus, isLoading, refetch, isRefetching } = useQuery({
+    queryKey: ["youtube-live-status"],
+    queryFn: fetchLiveStatus,
+    refetchInterval: 60000, // Check every 60 seconds
+    staleTime: 30000,
+  });
 
-  const checkLiveStatus = async () => {
-    setIsLoading(true);
-    // Simulate checking - in production, you'd call YouTube Data API
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setIsLoading(false);
-  };
-
-  useEffect(() => {
-    checkLiveStatus();
-  }, []);
+  const isLive = liveStatus?.isLive ?? false;
+  const loading = isLoading || isRefetching;
 
   return (
     <Layout title="Watch Live">
@@ -29,55 +44,102 @@ export default function Live() {
           <div className="space-y-6">
             {/* Hero Card */}
             <Card className="overflow-hidden animate-fade-in">
-            <div className="relative bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20 p-6 sm:p-8">
-              <div className="flex flex-col items-center text-center space-y-4">
-                <div className="relative">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-primary/20 flex items-center justify-center">
-                    <Radio className="w-10 h-10 sm:w-12 sm:h-12 text-primary" />
+              <div className={`relative p-6 sm:p-8 transition-colors duration-500 ${
+                isLive 
+                  ? "bg-gradient-to-br from-destructive/20 via-destructive/10 to-secondary/20" 
+                  : "bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20"
+              }`}>
+                <div className="flex flex-col items-center text-center space-y-4">
+                  <div className="relative">
+                    <div className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center transition-colors duration-500 ${
+                      isLive ? "bg-destructive/20" : "bg-primary/20"
+                    }`}>
+                      {isLive ? (
+                        <Wifi className="w-10 h-10 sm:w-12 sm:h-12 text-destructive" />
+                      ) : (
+                        <WifiOff className="w-10 h-10 sm:w-12 sm:h-12 text-muted-foreground" />
+                      )}
+                    </div>
+                    {/* Live indicator dot */}
+                    <div className={`absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center transition-colors duration-500 ${
+                      isLive ? "bg-destructive" : "bg-muted-foreground"
+                    }`}>
+                      <div className={`w-3 h-3 rounded-full bg-white ${isLive ? "animate-pulse" : ""}`} />
+                    </div>
                   </div>
-                  {/* Pulsing live indicator */}
-                  <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-destructive flex items-center justify-center">
-                    <div className="w-3 h-3 rounded-full bg-white animate-pulse" />
+
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                      Williamsport Assembly
+                    </h2>
+                    <div className={`mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold transition-colors duration-500 ${
+                      isLive 
+                        ? "bg-destructive text-destructive-foreground" 
+                        : "bg-muted text-muted-foreground"
+                    }`}>
+                      <div className={`w-2 h-2 rounded-full ${
+                        isLive ? "bg-white animate-pulse" : "bg-muted-foreground"
+                      }`} />
+                      {loading ? "Checking..." : isLive ? "LIVE NOW" : "OFFLINE"}
+                    </div>
                   </div>
-                </div>
-                
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-foreground">
-                    Williamsport Assembly
-                  </h2>
+
+                  {isLive && liveStatus?.title && (
+                    <p className="text-sm text-muted-foreground max-w-md animate-fade-in">
+                      {liveStatus.title}
+                    </p>
+                  )}
                 </div>
               </div>
-            </div>
 
-            <CardContent className="p-4 sm:p-6 space-y-4">
-              {/* Watch Button - Simple anchor link */}
-              <a 
-                href={YOUTUBE_CHANNEL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center w-full h-12 text-base gap-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md font-medium"
-              >
-                <Radio className="w-5 h-5" />
-                Watch on YouTube
-                <ExternalLink className="w-4 h-4" />
-              </a>
-
-              {/* Refresh Status */}
-              <Button
-                variant="outline"
-                onClick={checkLiveStatus}
-                disabled={isLoading}
-                className="w-full gap-2"
-              >
-                {isLoading ? (
-                  <LoadingSpinner size="sm" />
-                ) : (
-                  <RefreshCw className="w-4 h-4" />
+              <CardContent className="p-4 sm:p-6 space-y-4">
+                {/* Embedded YouTube Player when live */}
+                {isLive && liveStatus?.videoId && (
+                  <div className="animate-fade-in-up rounded-lg overflow-hidden aspect-video">
+                    <iframe
+                      src={`https://www.youtube.com/embed/${liveStatus.videoId}?autoplay=1&rel=0`}
+                      title={liveStatus.title || "Live Stream"}
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
                 )}
-                Check Live Status
-              </Button>
-            </CardContent>
-          </Card>
+
+                {/* Watch Button */}
+                <a
+                  href={isLive && liveStatus?.videoId 
+                    ? `https://www.youtube.com/watch?v=${liveStatus.videoId}` 
+                    : YOUTUBE_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-center w-full h-12 text-base gap-2 rounded-md font-medium transition-colors ${
+                    isLive
+                      ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90"
+                  }`}
+                >
+                  <Radio className="w-5 h-5" />
+                  {isLive ? "Watch Live on YouTube" : "Visit YouTube Channel"}
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+
+                {/* Refresh Status */}
+                <Button
+                  variant="outline"
+                  onClick={() => refetch()}
+                  disabled={loading}
+                  className="w-full gap-2"
+                >
+                  {loading ? (
+                    <LoadingSpinner size="sm" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                  Check Live Status
+                </Button>
+              </CardContent>
+            </Card>
 
             {/* Service Times Info */}
             <Card className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>

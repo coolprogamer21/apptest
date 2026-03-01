@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.event-reminders]
 verify_jwt = false
+
+[functions.check-youtube-live]
+verify_jwt = false
