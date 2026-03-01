@@ -88,7 +88,7 @@ export default function Login() {
       <div className="relative w-full max-w-sm animate-fade-in-up">
         {/* Logo / Title */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent">
             Williamsport Assembly
           </h1>
         </div>
