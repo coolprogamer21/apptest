@@ -33,8 +33,8 @@ export const useSwipeGesture = <T extends HTMLElement>(
   const ref = useRef<T>(null);
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
-  const touchEndX = useRef<number>(0);
-  const touchEndY = useRef<number>(0);
+  const touchEndX = useRef<number | null>(null);
+  const touchEndY = useRef<number | null>(null);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -47,12 +47,16 @@ export const useSwipeGesture = <T extends HTMLElement>(
   }, []);
 
   const handleTouchEnd = useCallback(() => {
+    // If no move happened, ignore (prevents taps from triggering swipes)
+    if (touchEndX.current === null || touchEndY.current === null) {
+      return;
+    }
+
     const deltaX = touchEndX.current - touchStartX.current;
     const deltaY = touchEndY.current - touchStartY.current;
     const absDeltaX = Math.abs(deltaX);
     const absDeltaY = Math.abs(deltaY);
 
-    // Determine if horizontal or vertical swipe
     if (absDeltaX > absDeltaY && absDeltaX > threshold) {
       if (hapticFeedback) impactFeedback("light");
       if (deltaX > 0 && onSwipeRight) {
@@ -69,11 +73,10 @@ export const useSwipeGesture = <T extends HTMLElement>(
       }
     }
 
-    // Reset
     touchStartX.current = 0;
     touchStartY.current = 0;
-    touchEndX.current = 0;
-    touchEndY.current = 0;
+    touchEndX.current = null;
+    touchEndY.current = null;
   }, [onSwipeLeft, onSwipeRight, onSwipeUp, onSwipeDown, threshold, hapticFeedback, impactFeedback]);
 
   return {
