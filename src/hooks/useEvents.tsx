@@ -51,7 +51,7 @@ export const useEvents = ({ includeStarted = false }: { includeStarted?: boolean
     ? allEvents
     : allEvents.filter((event) => {
         const eventDateTime = new Date(`${event.date}T${event.time}`);
-        return eventDateTime > new Date();
+        return eventDateTime >= new Date();
       });
 
   // Realtime subscription
@@ -155,9 +155,9 @@ export const useEvents = ({ includeStarted = false }: { includeStarted?: boolean
   };
 
   const getUpcomingEvents = (limit: number = 3) => {
-    const today = new Date();
+    const now = new Date();
     return events
-      .filter((event) => new Date(event.date) >= today)
+      .filter((event) => new Date(`${event.date}T${event.time}`) >= now)
       .slice(0, limit);
   };
 
