@@ -11,9 +11,7 @@ interface EventCardProps {
   event: Event;
 }
 
-import { memo } from "react";
-
-export const EventCard = memo(({ event }: EventCardProps) => {
+export const EventCard = ({ event }: EventCardProps) => {
   const { id, title, date, time, location, category, description } = event;
   const navigate = useNavigate();
   const { impactFeedback } = useHaptics();
@@ -61,5 +59,4 @@ export const EventCard = memo(({ event }: EventCardProps) => {
       </div>
     </button>
   );
-});
-EventCard.displayName = "EventCard";
+};
