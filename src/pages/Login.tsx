@@ -196,7 +196,7 @@ export default function Login() {
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full h-11 text-sm sm:text-base" disabled={isLoading}>
+                  <Button type="submit" className="w-full h-11 text-sm sm:text-base font-medium shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0" disabled={isLoading}>
                     {isLoading ? <LoadingSpinner size="sm" /> : "Create Account"}
                   </Button>
                 </form>
