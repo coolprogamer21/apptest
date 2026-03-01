@@ -4,7 +4,6 @@ import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, Bell, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/lib/routes";
@@ -30,24 +29,26 @@ export default function Dashboard() {
         <PullToRefresh onRefresh={handleRefresh} className="h-full">
           <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-8">
             {/* Welcome Section */}
-            <Card className="overflow-hidden bg-gradient-to-br from-primary/10 via-background to-secondary/10 border-primary/20 animate-fade-in shadow-lg">
-              <CardContent className="pt-5 pb-5 sm:pt-7 sm:pb-7 text-center sm:text-left">
-                <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">Welcome Back!</h1>
-              </CardContent>
-            </Card>
+            <div className="animate-fade-in">
+              <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-primary/10 via-background to-secondary/10 border border-border/50 p-5 sm:p-7 shadow-sm">
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground text-center sm:text-left">
+                  Welcome Back!
+                </h1>
+              </div>
+            </div>
 
-            {/* Quick Actions - optimized touch targets */}
+            {/* Quick Actions */}
             <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
               {quickActions.map((action, index) => (
                 <Button
                   key={action.label}
-                  variant="outline"
-                  className="h-20 sm:h-24 flex-col gap-2 sm:gap-2.5 border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/5 active:scale-95 transition-all duration-300 animate-fade-in-up"
+                  variant="ghost"
+                  className="h-[88px] sm:h-24 flex-col gap-2.5 rounded-2xl bg-card border border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/5 active:scale-95 transition-all duration-300 animate-fade-in-up"
                   style={{ animationDelay: `${(index + 1) * 80}ms` }}
                   onClick={() => navigate(action.path)}
                 >
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <action.icon className="h-5 w-5 sm:h-5.5 sm:w-5.5 text-primary" />
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <action.icon className="h-5 w-5 text-primary" />
                   </div>
                   <span className="text-xs sm:text-sm font-semibold">{action.label}</span>
                 </Button>
