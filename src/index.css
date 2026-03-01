@@ -90,10 +90,10 @@ All colors MUST be HSL.
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 220 67% 20%;
     --sidebar-ring: 38 92% 50%;
-    #lovable-badge {
-  display: none !important;
-}
+  }
 
+  #lovable-badge {
+    display: none !important;
   }
 }
 

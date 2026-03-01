@@ -31,8 +31,7 @@ export default function Dashboard() {
           <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 sm:space-y-8">
             {/* Welcome Section */}
             <Card className="overflow-hidden bg-gradient-to-br from-primary/10 via-background to-secondary/10 border-primary/20 animate-fade-in shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none" />
-              <CardContent className="relative pt-5 pb-5 sm:pt-7 sm:pb-7">
+              <CardContent className="pt-5 pb-5 sm:pt-7 sm:pb-7 text-center sm:text-left">
                 <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">Welcome Back!</h1>
               </CardContent>
             </Card>

@@ -38,12 +38,12 @@ export async function subscribeToPushNotifications(): Promise<PushSubscription |
     const registration = await navigator.serviceWorker.ready;
     
     // Check if already subscribed
-    let subscription = await registration.pushManager.getSubscription();
+    let subscription = await (registration as any).pushManager.getSubscription();
     
     if (!subscription) {
       // Subscribe to push notifications
       const applicationServerKey = urlBase64ToUint8Array(getVapidPublicKey());
-      subscription = await registration.pushManager.subscribe({
+      subscription = await (registration as any).pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: applicationServerKey as unknown as BufferSource
       });
@@ -69,7 +69,7 @@ export async function unsubscribeFromPushNotifications(): Promise<boolean> {
 
   try {
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
+    const subscription = await (registration as any).pushManager.getSubscription();
     
     if (subscription) {
       await subscription.unsubscribe();

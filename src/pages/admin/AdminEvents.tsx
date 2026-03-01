@@ -91,17 +91,17 @@ export default function AdminEvents() {
   return (
     <Layout showBottomNav={false}>
       <PageTransition>
-        <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        {/* Header - stacks on mobile */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="text-2xl md:text-3xl font-bold">Event Management</h1>
-          <Button onClick={() => navigate(ROUTES.ADMIN_EVENT_NEW)} className="gap-2 w-full sm:w-auto">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 animate-fade-in">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Event Management</h1>
+          <Button onClick={() => navigate(ROUTES.ADMIN_EVENT_NEW)} className="gap-2 w-full sm:w-auto h-11">
             <Plus className="h-4 w-4" />
             Add New Event
           </Button>
         </div>
 
-        <Card className="animate-fade-in">
+        <Card className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
           <CardHeader className="pb-4">
             <CardTitle className="text-lg md:text-xl">All Events ({filteredEvents.length})</CardTitle>
           </CardHeader>

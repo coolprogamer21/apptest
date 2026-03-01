@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Radio, ExternalLink, RefreshCw } from "lucide-react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { PageTransition } from "@/components/PageTransition";
 
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@Williamsportassembly";
 
@@ -23,10 +24,11 @@ export default function Live() {
 
   return (
     <Layout title="Watch Live">
-      <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-        <div className="space-y-6">
-          {/* Hero Card */}
-          <Card className="overflow-hidden">
+      <PageTransition>
+        <div className="max-w-screen-xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+          <div className="space-y-6">
+            {/* Hero Card */}
+            <Card className="overflow-hidden animate-fade-in">
             <div className="relative bg-gradient-to-br from-primary/20 via-primary/10 to-secondary/20 p-6 sm:p-8">
               <div className="flex flex-col items-center text-center space-y-4">
                 <div className="relative">
@@ -77,20 +79,21 @@ export default function Live() {
             </CardContent>
           </Card>
 
-          {/* Service Times Info */}
-          <Card>
-            <CardContent className="p-4 sm:p-6">
-              <h3 className="font-semibold text-foreground mb-3">Regular service time</h3>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <div className="flex justify-between">
-                  <span>Sunday Morning</span>
-                  <span className="font-medium text-foreground">9:45 AM</span>
+            {/* Service Times Info */}
+            <Card className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
+              <CardContent className="p-4 sm:p-6">
+                <h3 className="font-semibold text-foreground mb-3">Regular service time</h3>
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <div className="flex justify-between">
+                    <span>Sunday Morning</span>
+                    <span className="font-medium text-foreground">9:45 AM</span>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </PageTransition>
     </Layout>
   );
 }

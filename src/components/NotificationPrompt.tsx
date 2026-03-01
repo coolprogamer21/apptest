@@ -42,8 +42,8 @@ export const NotificationPrompt = () => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in">
+      <Card className="max-w-md w-full animate-scale-in shadow-2xl">
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">

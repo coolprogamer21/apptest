@@ -81,12 +81,12 @@ export default function Notifications() {
   }
 
   return (
-    <Layout>
+    <Layout title="Notifications">
       <PageTransition>
-        <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-fade-in">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold">Notifications</h1>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">Notifications</h1>
             {unreadCount > 0 && (
               <p className="text-sm text-muted-foreground mt-1">
                 You have {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
@@ -128,8 +128,8 @@ export default function Notifications() {
         </div>
 
         {notifications.length === 0 ? (
-          <Card className="animate-fade-in">
-            <CardContent className="flex flex-col items-center justify-center py-16">
+          <Card className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            <CardContent className="flex flex-col items-center justify-center py-12 sm:py-16">
               <Bell className="h-16 w-16 text-muted-foreground/50 mb-4" />
               <h2 className="text-xl font-semibold mb-2">No Notifications</h2>
               <p className="text-muted-foreground text-center">
@@ -138,7 +138,7 @@ export default function Notifications() {
             </CardContent>
           </Card>
         ) : (
-          <Card className="animate-fade-in">
+          <Card className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
             <CardHeader>
               <CardTitle>Recent Activity</CardTitle>
             </CardHeader>
