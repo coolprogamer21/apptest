@@ -73,7 +73,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[270px] p-0 rounded-r-2xl border-r-0 shadow-2xl">
+      <SheetContent side="left" className="w-[270px] p-0 rounded-r-2xl border-r-0 shadow-2xl bg-background/85 backdrop-blur-xl">
         <div className="flex flex-col h-full">
           {/* Profile header */}
           <div className="p-5 pb-4">
