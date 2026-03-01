@@ -73,11 +73,11 @@ export default {
           to: { height: "0" },
         },
         "fade-in": {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in-up": {
-          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in-down": {
@@ -120,11 +120,11 @@ export default {
           "50%": { boxShadow: "0 0 30px hsl(var(--primary) / 0.4)" },
         },
         "slide-in-right": {
-          "0%": { transform: "translateX(30px)", opacity: "0" },
+          "0%": { transform: "translateX(16px)", opacity: "0" },
           "100%": { transform: "translateX(0)", opacity: "1" },
         },
         "slide-in-left": {
-          "0%": { transform: "translateX(-30px)", opacity: "0" },
+          "0%": { transform: "translateX(-16px)", opacity: "0" },
           "100%": { transform: "translateX(0)", opacity: "1" },
         },
         "pop": {
@@ -136,13 +136,13 @@ export default {
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "fade-in-up": "fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "fade-in-down": "fade-in-down 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "fade-in": "fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+        "fade-in-up": "fade-in-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+        "fade-in-down": "fade-in-down 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards",
         "scale-in": "scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards",
         "slide-in-bottom": "slide-in-bottom 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "slide-in-right": "slide-in-right 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "slide-in-left": "slide-in-left 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-in-right": "slide-in-right 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+        "slide-in-left": "slide-in-left 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards",
         "bounce-in": "bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards",
         "pulse-soft": "pulse-soft 2s ease-in-out infinite",
         "shake": "shake 0.5s ease-in-out",
