@@ -1,7 +1,18 @@
-import { ReactNode } from "react";
+import { ReactNode, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { HamburgerMenu } from "./HamburgerMenu";
 import { BottomNavigation } from "./BottomNavigation";
 import { useRole } from "@/hooks/useRole";
+import { useSwipeGesture } from "@/hooks/useSwipeGesture";
+import { ROUTES } from "@/lib/routes";
+
+const NAV_ORDER = [
+  ROUTES.HOME,
+  ROUTES.CALENDAR,
+  ROUTES.LIVE,
+  ROUTES.NOTIFICATIONS,
+  ROUTES.PROFILE,
+];
 
 interface LayoutProps {
   children: ReactNode;
@@ -15,6 +26,28 @@ export const Layout = ({
   showBottomNav = true
 }: LayoutProps) => {
   const { isPastor } = useRole();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const currentIndex = useMemo(
+    () => NAV_ORDER.indexOf(location.pathname as typeof NAV_ORDER[number]),
+    [location.pathname]
+  );
+
+  const { handlers } = useSwipeGesture<HTMLDivElement>({
+    onSwipeLeft: () => {
+      if (currentIndex >= 0 && currentIndex < NAV_ORDER.length - 1) {
+        navigate(NAV_ORDER[currentIndex + 1]);
+      }
+    },
+    onSwipeRight: () => {
+      if (currentIndex > 0) {
+        navigate(NAV_ORDER[currentIndex - 1]);
+      }
+    },
+    threshold: 60,
+  });
+
   return (
     <div className="min-h-screen bg-background">
       {/* Sticky header */}
@@ -35,7 +68,10 @@ export const Layout = ({
         </header>
       </div>
 
-      <main className={showBottomNav ? "pb-24" : "pb-6"}>
+      <main
+        className={showBottomNav ? "pb-24" : "pb-6"}
+        {...handlers}
+      >
         {children}
       </main>
 
