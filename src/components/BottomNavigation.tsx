@@ -42,7 +42,7 @@ export const BottomNavigation = () => {
               >
                 {({ isActive }) => (
                   <div className="flex flex-col items-center gap-0.5">
-                    <div className="relative">
+                    <div className="relative inline-flex">
                       <item.icon
                         className={cn(
                           "h-[22px] w-[22px] transition-all duration-200",
@@ -51,9 +51,9 @@ export const BottomNavigation = () => {
                         strokeWidth={isActive ? 2.5 : 1.8}
                       />
                       {/* Notification badge */}
-                      {item.badge && item.badge > 0 && (
-                        <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 flex items-center justify-center rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold px-1 shadow-sm">
-                          {item.badge > 99 ? "99+" : item.badge}
+                      {'badge' in item && typeof item.badge === 'number' && item.badge > 0 && (
+                        <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] flex items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground leading-none px-0.5">
+                          {item.badge > 9 ? "9+" : item.badge}
                         </span>
                       )}
                     </div>
@@ -65,7 +65,6 @@ export const BottomNavigation = () => {
                     >
                       {item.label}
                     </span>
-                    {/* Active indicator dot */}
                     {isActive && (
                       <div className="absolute bottom-1.5 w-1 h-1 rounded-full bg-primary" />
                     )}
