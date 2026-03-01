@@ -75,6 +75,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
       </SheetTrigger>
       <SheetContent side="left" className="w-[270px] p-0 rounded-r-2xl border-r-0 shadow-2xl">
         <div className="flex flex-col h-full">
+          {/* Safe area spacer */}
+          <div style={{ height: 'var(--safe-area-top)' }} />
           {/* Profile header */}
           <div className="p-5 pb-4">
             <SheetHeader className="mb-4">
