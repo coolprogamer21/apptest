@@ -45,7 +45,7 @@ export const Layout = ({
         navigate(NAV_ORDER[currentIndex - 1]);
       }
     },
-    threshold: 60,
+    threshold: 30,
   });
 
   return (
