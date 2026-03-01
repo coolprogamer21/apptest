@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Home, Calendar, Bell, User, Radio } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
@@ -5,17 +6,17 @@ import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useNotifications } from "@/hooks/useNotifications";
 
-export const BottomNavigation = () => {
+const navItems = [
+  { icon: Home, label: "Home", path: ROUTES.HOME },
+  { icon: Calendar, label: "Calendar", path: ROUTES.CALENDAR },
+  { icon: Radio, label: "Live", path: ROUTES.LIVE },
+  { icon: Bell, label: "Alerts", path: ROUTES.NOTIFICATIONS, badge: true },
+  { icon: User, label: "Profile", path: ROUTES.PROFILE },
+];
+
+export const BottomNavigation = memo(() => {
   const { impactFeedback } = useHaptics();
   const { unreadCount } = useNotifications();
-
-  const navItems = [
-    { icon: Home, label: "Home", path: ROUTES.HOME },
-    { icon: Calendar, label: "Calendar", path: ROUTES.CALENDAR },
-    { icon: Radio, label: "Live", path: ROUTES.LIVE },
-    { icon: Bell, label: "Alerts", path: ROUTES.NOTIFICATIONS, badge: unreadCount },
-    { icon: User, label: "Profile", path: ROUTES.PROFILE },
-  ];
 
   const handleNavClick = () => {
     impactFeedback("light");
@@ -29,7 +30,9 @@ export const BottomNavigation = () => {
       <div className="px-4">
         <div className="max-w-md mx-auto">
           <div className="flex items-center justify-around h-[60px] bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 border border-border/40 rounded-2xl shadow-lg shadow-black/[0.08] dark:shadow-black/[0.25]">
-            {navItems.map((item) => (
+            {navItems.map((item) => {
+              const badgeCount = item.badge ? unreadCount : 0;
+              return (
               <NavLink
                 key={item.path}
                 to={item.path}
@@ -51,9 +54,9 @@ export const BottomNavigation = () => {
                         strokeWidth={isActive ? 2.5 : 1.8}
                       />
                       {/* Notification badge */}
-                      {'badge' in item && typeof item.badge === 'number' && item.badge > 0 && (
+                      {badgeCount > 0 && (
                         <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] flex items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground leading-none px-0.5">
-                          {item.badge > 9 ? "9+" : item.badge}
+                          {badgeCount > 9 ? "9+" : badgeCount}
                         </span>
                       )}
                     </div>
@@ -71,10 +74,12 @@ export const BottomNavigation = () => {
                   </div>
                 )}
               </NavLink>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
     </nav>
   );
-};
+});
+BottomNavigation.displayName = "BottomNavigation";
