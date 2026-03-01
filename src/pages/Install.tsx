@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Layout } from "@/components/Layout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageTransition } from "@/components/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Download, CheckCircle, Smartphone } from "lucide-react";
 
@@ -14,132 +14,87 @@ export default function Install() {
   const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
+    const handler = (e: Event) => { e.preventDefault(); setDeferredPrompt(e as BeforeInstallPromptEvent); };
     window.addEventListener("beforeinstallprompt", handler);
-
-    // Check if already installed
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setIsInstalled(true);
-    }
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handler);
-    };
+    if (window.matchMedia("(display-mode: standalone)").matches) setIsInstalled(true);
+    return () => { window.removeEventListener("beforeinstallprompt", handler); };
   }, []);
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
-
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-
-    if (outcome === "accepted") {
-      setIsInstalled(true);
-    }
-
+    if (outcome === "accepted") setIsInstalled(true);
     setDeferredPrompt(null);
   };
 
+  const benefits = [
+    { title: "Quick Access", desc: "Launch from your home screen" },
+    { title: "Offline Support", desc: "View events without internet" },
+    { title: "Push Notifications", desc: "Get instant event alerts" },
+    { title: "Native Experience", desc: "Full-screen, no browser UI" },
+  ];
+
   return (
     <Layout title="Install App" showBottomNav={false}>
-      <div className="max-w-2xl mx-auto px-4 py-12 space-y-6">
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
-            <Smartphone className="h-10 w-10 text-primary" />
+      <PageTransition>
+        <div className="max-w-sm mx-auto px-4 py-12 space-y-8">
+          {/* Hero */}
+          <div className="flex flex-col items-center text-center space-y-4 animate-fade-in">
+            <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <Smartphone className="h-10 w-10 text-primary" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold">Install the App</h1>
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+              Get the best experience with offline access and push notifications.
+            </p>
           </div>
-          <h1 className="text-4xl font-bold">Install Williamsport AG</h1>
-          <p className="text-lg text-muted-foreground max-w-lg mx-auto">
-            Get the best experience by installing our app on your device. Works offline and feels like a native app!
-          </p>
-        </div>
 
-        <Card className="animate-fade-in">
-          <CardHeader>
-            <CardTitle>Benefits of Installing</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-start gap-3">
-              <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Quick Access</p>
-                <p className="text-sm text-muted-foreground">
-                  Launch directly from your home screen like any other app
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Offline Support</p>
-                <p className="text-sm text-muted-foreground">
-                  View previously loaded events even without internet connection
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Push Notifications</p>
-                <p className="text-sm text-muted-foreground">
-                  Get notified instantly about new and updated events
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <CheckCircle className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-              <div>
-                <p className="font-medium">Native Experience</p>
-                <p className="text-sm text-muted-foreground">
-                  Full-screen app without browser UI for immersive experience
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="animate-fade-in">
-          <CardContent className="pt-6">
-            {isInstalled ? (
-              <div className="text-center space-y-4">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
-                  <CheckCircle className="h-8 w-8 text-primary" />
+          {/* Benefits */}
+          <div className="space-y-3 animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            {benefits.map((b, i) => (
+              <div
+                key={b.title}
+                className="flex items-center gap-3 p-3.5 rounded-xl border border-border/50 bg-card"
+              >
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <CheckCircle className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="font-semibold text-lg">Already Installed!</p>
-                  <p className="text-sm text-muted-foreground">
-                    You can find the app on your home screen
-                  </p>
+                  <p className="text-sm font-semibold">{b.title}</p>
+                  <p className="text-xs text-muted-foreground">{b.desc}</p>
                 </div>
               </div>
-            ) : deferredPrompt ? (
-              <div className="space-y-4">
-                <Button onClick={handleInstall} className="w-full gap-2" size="lg">
-                  <Download className="h-5 w-5" />
-                  Install Now
-                </Button>
-                <p className="text-xs text-center text-muted-foreground">
-                  Click the button above to install the app
-                </p>
+            ))}
+          </div>
+
+          {/* Install action */}
+          <div className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+            {isInstalled ? (
+              <div className="flex flex-col items-center text-center py-4">
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                  <CheckCircle className="h-7 w-7 text-primary" />
+                </div>
+                <p className="font-semibold">Already Installed!</p>
+                <p className="text-xs text-muted-foreground mt-1">Find it on your home screen</p>
               </div>
+            ) : deferredPrompt ? (
+              <Button onClick={handleInstall} className="w-full h-12 rounded-xl gap-2 font-medium shadow-lg shadow-primary/15" size="lg">
+                <Download className="h-5 w-5" />
+                Install Now
+              </Button>
             ) : (
-              <div className="text-center space-y-4">
-                <p className="font-medium">Manual Installation</p>
-                <div className="text-sm text-muted-foreground space-y-2">
-                  <p><strong>On iPhone:</strong> Tap the share button and select "Add to Home Screen"</p>
-                  <p><strong>On Android:</strong> Open the browser menu and select "Install App" or "Add to Home Screen"</p>
+              <div className="text-center space-y-3 p-4 rounded-2xl bg-muted/30 border border-border/50">
+                <p className="font-semibold text-sm">Manual Installation</p>
+                <div className="text-xs text-muted-foreground space-y-1.5">
+                  <p><strong>iPhone:</strong> Tap share → "Add to Home Screen"</p>
+                  <p><strong>Android:</strong> Menu → "Install App"</p>
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      </PageTransition>
     </Layout>
   );
 }
