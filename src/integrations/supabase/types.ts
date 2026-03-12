@@ -150,7 +150,7 @@ export type Database = {
           event_created: boolean
           event_reminder: boolean
           event_updated: boolean
-          reminder_time: string
+          reminder_time: unknown
           updated_at: string
           user_id: string
         }
@@ -160,7 +160,7 @@ export type Database = {
           event_created?: boolean
           event_reminder?: boolean
           event_updated?: boolean
-          reminder_time?: string
+          reminder_time?: unknown
           updated_at?: string
           user_id: string
         }
@@ -170,7 +170,7 @@ export type Database = {
           event_created?: boolean
           event_reminder?: boolean
           event_updated?: boolean
-          reminder_time?: string
+          reminder_time?: unknown
           updated_at?: string
           user_id?: string
         }
