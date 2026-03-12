@@ -26,116 +26,105 @@ export const BottomNavigation = () => {
 
   const activeIndex = navItems.findIndex((item) => item.path === location.pathname);
 
-  // Calculate pill position
   useEffect(() => {
-    if (activeIndex >= 0 && navRef.current && itemRefs.current[activeIndex]) {
-      const navRect = navRef.current.getBoundingClientRect();
-      const itemRect = itemRefs.current[activeIndex]!.getBoundingClientRect();
-      setPillStyle({
-        left: itemRect.left - navRect.left,
-        width: itemRect.width,
-      });
-    }
+    const updatePill = () => {
+      if (activeIndex >= 0 && navRef.current && itemRefs.current[activeIndex]) {
+        const navRect = navRef.current.getBoundingClientRect();
+        const itemRect = itemRefs.current[activeIndex]!.getBoundingClientRect();
+        setPillStyle({
+          left: itemRect.left - navRect.left,
+          width: itemRect.width,
+        });
+      }
+    };
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
   }, [activeIndex]);
 
   const handleNavClick = () => {
     impactFeedback("light");
   };
 
-  const handlePointerDown = (index: number) => {
-    setPressedIndex(index);
-  };
-
-  const handlePointerUp = () => {
-    setPressedIndex(null);
-  };
-
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
-      style={{ paddingBottom: "calc(var(--safe-area-bottom) + 0.5rem)" }}
+      className="fixed bottom-0 left-0 right-0 z-50 flex justify-center animate-slide-in-bottom"
+      style={{ paddingBottom: "calc(var(--safe-area-bottom) + 12px)" }}
     >
-      <div className="px-3">
-        <div className="max-w-md mx-auto">
+      <div
+        ref={navRef}
+        className="glass-pill-nav relative flex items-center h-[62px] px-2"
+      >
+        {/* Sliding active pill */}
+        {pillStyle && (
           <div
-            ref={navRef}
-            className="liquid-glass-nav relative flex items-center justify-around h-[64px] rounded-2xl"
-          >
-            {/* Sliding pill highlight */}
-            {pillStyle && (
-              <div
-                className="liquid-glass-pill absolute top-[6px] bottom-[6px] rounded-xl pointer-events-none"
-                style={{
-                  left: pillStyle.left + 4,
-                  width: pillStyle.width - 8,
-                  transition: "left 320ms cubic-bezier(0.32, 0.72, 0, 1), width 320ms cubic-bezier(0.32, 0.72, 0, 1)",
-                }}
-              />
-            )}
+            className="glass-pill-active absolute top-[7px] bottom-[7px] rounded-full pointer-events-none"
+            style={{
+              left: pillStyle.left + 2,
+              width: pillStyle.width - 4,
+              transition:
+                "left 280ms cubic-bezier(0.34,1.56,0.64,1), width 280ms cubic-bezier(0.34,1.56,0.64,1)",
+            }}
+          />
+        )}
 
-            {navItems.map((item, index) => {
-              const isActive = activeIndex === index;
-              const isPressed = pressedIndex === index;
-              const badge = item.hasBadge ? unreadCount : 0;
+        {navItems.map((item, index) => {
+          const isActive = activeIndex === index;
+          const isPressed = pressedIndex === index;
+          const badge = item.hasBadge ? unreadCount : 0;
 
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  ref={(el) => { itemRefs.current[index] = el; }}
-                  className={cn(
-                    "relative z-10 flex flex-col items-center justify-center flex-1 h-full",
-                    "transition-opacity duration-200",
-                    isActive ? "opacity-100" : "opacity-50 hover:opacity-70"
-                  )}
-                  activeClassName=""
-                  onClick={handleNavClick}
-                  onPointerDown={() => handlePointerDown(index)}
-                  onPointerUp={handlePointerUp}
-                  onPointerLeave={handlePointerUp}
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              ref={(el) => {
+                itemRefs.current[index] = el;
+              }}
+              className="relative z-10 flex flex-col items-center justify-center w-[60px] h-full"
+              activeClassName=""
+              onClick={handleNavClick}
+              onPointerDown={() => setPressedIndex(index)}
+              onPointerUp={() => setPressedIndex(null)}
+              onPointerLeave={() => setPressedIndex(null)}
+            >
+              {() => (
+                <div
+                  className="flex flex-col items-center gap-[2px]"
+                  style={{
+                    transform: isPressed ? "scale(0.85)" : "scale(1)",
+                    transition: "transform 200ms cubic-bezier(0.34,1.56,0.64,1)",
+                    willChange: "transform",
+                  }}
                 >
-                  {() => (
-                    <div
-                      className="flex flex-col items-center gap-0.5"
-                      style={{
-                        transform: isPressed
-                          ? "scale(0.88)"
-                          : "scale(1)",
-                        transition: "transform 280ms cubic-bezier(0.32, 0.72, 0, 1)",
-                        willChange: "transform",
-                      }}
-                    >
-                      <div className="relative inline-flex">
-                        <item.icon
-                          className={cn(
-                            "h-[22px] w-[22px] transition-all duration-200",
-                            isActive
-                              ? "text-primary drop-shadow-[0_0_6px_hsl(var(--primary)/0.4)]"
-                              : "text-foreground"
-                          )}
-                          strokeWidth={isActive ? 2.5 : 1.8}
-                        />
-                        {badge > 0 && (
-                          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] flex items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground leading-none px-1 shadow-lg shadow-destructive/30">
-                            {badge > 9 ? "9+" : badge}
-                          </span>
-                        )}
-                      </div>
-                      <span
-                        className={cn(
-                          "text-[10px] font-semibold leading-tight transition-colors duration-200",
-                          isActive ? "text-primary" : "text-foreground"
-                        )}
-                      >
-                        {item.label}
+                  <div className="relative inline-flex">
+                    <item.icon
+                      className={cn(
+                        "transition-all duration-200",
+                        isActive
+                          ? "h-[24px] w-[24px] text-white glass-pill-icon-glow"
+                          : "h-[21px] w-[21px] text-white/50"
+                      )}
+                      strokeWidth={isActive ? 2.4 : 1.7}
+                    />
+                    {badge > 0 && (
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] flex items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground leading-none px-0.5 shadow-lg shadow-destructive/40">
+                        {badge > 9 ? "9+" : badge}
                       </span>
-                    </div>
-                  )}
-                </NavLink>
-              );
-            })}
-          </div>
-        </div>
+                    )}
+                  </div>
+                  <span
+                    className={cn(
+                      "text-[9px] font-medium leading-tight transition-opacity duration-200",
+                      isActive ? "text-white opacity-90" : "text-white/40"
+                    )}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+              )}
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );
