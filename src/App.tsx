@@ -2,7 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NavigationDirectionProvider } from "@/contexts/NavigationDirection";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -36,18 +37,12 @@ const BackButtonHandler = () => {
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <BrowserRouter>
-    <ThemeProvider>
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            
-            <NavigationDirectionProvider>
-            <BackButtonHandler />
-            <Routes>
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <Routes location={location} key={location.pathname}>
+
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
               <Route 
@@ -132,7 +127,23 @@ const App = () => (
               />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
-            </Routes>
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
+const App = () => (
+  <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+
+            <NavigationDirectionProvider>
+              <BackButtonHandler />
+              <AnimatedRoutes />
             </NavigationDirectionProvider>
             <NotificationPrompt />
             <OfflineIndicator />
@@ -143,5 +154,6 @@ const App = () => (
     </ThemeProvider>
   </BrowserRouter>
 );
+
 
 export default App;
