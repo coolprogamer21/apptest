@@ -45,7 +45,7 @@ export const useNotifications = () => {
 
     // Set up realtime subscription
     const channel = supabase
-      .channel("notifications-changes")
+      .channel(`notifications-changes-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
         {
