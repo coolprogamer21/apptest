@@ -127,7 +127,23 @@ const AnimatedRoutes = () => {
               />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
-            </Routes>
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
+const App = () => (
+  <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+
+            <NavigationDirectionProvider>
+              <BackButtonHandler />
+              <AnimatedRoutes />
             </NavigationDirectionProvider>
             <NotificationPrompt />
             <OfflineIndicator />
@@ -138,5 +154,6 @@ const AnimatedRoutes = () => {
     </ThemeProvider>
   </BrowserRouter>
 );
+
 
 export default App;
