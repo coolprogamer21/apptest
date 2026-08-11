@@ -37,18 +37,12 @@ const BackButtonHandler = () => {
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <BrowserRouter>
-    <ThemeProvider>
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            
-            <NavigationDirectionProvider>
-            <BackButtonHandler />
-            <Routes>
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <Routes location={location} key={location.pathname}>
+
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
               <Route 
