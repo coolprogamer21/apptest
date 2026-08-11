@@ -1,51 +1,39 @@
-import { ReactNode, useState, useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useNavigationDirection } from "@/contexts/NavigationDirection";
 
 interface PageTransitionProps {
   children: ReactNode;
   className?: string;
 }
 
+const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
+
 export const PageTransition = ({ children, className }: PageTransitionProps) => {
-  const direction = useNavigationDirection();
-  const location = useLocation();
-  const [displayChildren, setDisplayChildren] = useState(children);
-  const [transitioning, setTransitioning] = useState(false);
-  const prevKey = useRef(location.key);
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (location.key !== prevKey.current) {
-      prevKey.current = location.key;
-      setTransitioning(true);
-      // Brief fade-out, then swap content and fade-in
-      const timer = setTimeout(() => {
-        setDisplayChildren(children);
-        setTransitioning(false);
-      }, 120);
-      return () => clearTimeout(timer);
-    } else {
-      setDisplayChildren(children);
-    }
-  }, [location.key, children]);
-
-  const animClass =
-    direction === "left"
-      ? "animate-slide-in-right"
-      : direction === "right"
-        ? "animate-slide-in-left"
-        : "animate-fade-in";
+  const variants = reduceMotion
+    ? {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+      }
+    : {
+        initial: { opacity: 0, scale: 0.96 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.96 },
+      };
 
   return (
-    <div
-      className={cn(
-        "will-change-[transform,opacity] transition-opacity duration-150 ease-out",
-        transitioning ? "opacity-0" : cn("opacity-100", animClass),
-        className
-      )}
+    <motion.div
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={variants}
+      transition={reduceMotion ? { duration: 0.15 } : SPRING}
+      className={cn("will-change-[transform,opacity]", className)}
     >
-      {displayChildren}
-    </div>
+      {children}
+    </motion.div>
   );
 };
