@@ -14,22 +14,14 @@ export const PageTransition = ({ children, className }: PageTransitionProps) => 
 
   const variants = reduceMotion
     ? {
-        initial: { opacity: 1 },
+        initial: { opacity: 0 },
         animate: { opacity: 1 },
-        exit: { opacity: 1 },
+        exit: { opacity: 0 },
       }
     : {
-        initial: { opacity: 0, scale: 0.98 },
-        animate: {
-          opacity: 1,
-          scale: 1,
-          transition: SPRING,
-        },
-        exit: {
-          opacity: 0,
-          scale: 1,
-          transition: { duration: 0.12, ease: "easeOut" as const },
-        },
+        initial: { opacity: 0, scale: 0.96 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.96 },
       };
 
   return (
@@ -38,7 +30,8 @@ export const PageTransition = ({ children, className }: PageTransitionProps) => 
       animate="animate"
       exit="exit"
       variants={variants}
-      className={cn("will-change-[transform,opacity] bg-background", className)}
+      transition={reduceMotion ? { duration: 0.15 } : SPRING}
+      className={cn("will-change-[transform,opacity]", className)}
     >
       {children}
     </motion.div>
