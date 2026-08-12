@@ -40,8 +40,9 @@ const queryClient = new QueryClient();
 const AnimatedRoutes = () => {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <Routes location={location} key={location.pathname}>
+    <>
+      <Routes location={location}>
+
 
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
