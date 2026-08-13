@@ -82,7 +82,7 @@ export default {
   			},
 			'fade-in': {
 				'0%': {
-					opacity: '0'
+					opacity: '1'
 				},
 				'100%': {
 					opacity: '1'
@@ -90,7 +90,7 @@ export default {
 			},
 			'fade-in-up': {
 				'0%': {
-					opacity: '0'
+					opacity: '1'
 				},
 				'100%': {
 					opacity: '1'
