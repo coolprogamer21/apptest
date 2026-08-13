@@ -47,17 +47,9 @@ const AnimatedRoutes = () => {
       <motion.div
         key={location.pathname}
         initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={
-          shouldReduceMotion
-            ? { duration: 0 }
-            : {
-                duration: 0.15,
-                ease: "easeInOut",
-                delay: 0.03,
-              }
-        }
+        animate={{ opacity: 1, transition: { duration: 0.15, delay: 0.03, ease: "easeOut" } }}
+        exit={{ opacity: 0, transition: { duration: 0.1, ease: "easeIn" } }}
+        transition={shouldReduceMotion ? { duration: 0 } : undefined}
         className="absolute inset-0 w-full overflow-y-auto"
       >
         <Routes location={location}>
