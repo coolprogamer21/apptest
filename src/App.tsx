@@ -162,10 +162,12 @@ const App = () => (
             <Toaster />
             <Sonner />
 
-            <NavigationDirectionProvider>
-              <BackButtonHandler />
-              <AnimatedRoutes />
-            </NavigationDirectionProvider>
+            <div className="relative min-h-screen overflow-hidden">
+              <NavigationDirectionProvider>
+                <BackButtonHandler />
+                <AnimatedRoutes />
+              </NavigationDirectionProvider>
+            </div>
             <NotificationPrompt />
             <OfflineIndicator />
             <DespiaInitializer />
