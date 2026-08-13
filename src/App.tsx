@@ -47,10 +47,10 @@ const AnimatedRoutes = () => {
       <motion.div
         key={location.pathname}
         initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
-        transition={{ duration: 0.15, ease: "easeInOut" }}
-        className="w-full"
+        animate={{ opacity: 1, transition: { duration: 0.15, ease: "easeOut" } }}
+        exit={{ opacity: 0, transition: { duration: 0.1, ease: "easeIn" } }}
+        transition={shouldReduceMotion ? { duration: 0 } : undefined}
+        className="absolute inset-0 w-full overflow-y-auto bg-background"
       >
         <Routes location={location}>
 
@@ -154,10 +154,12 @@ const App = () => (
             <Toaster />
             <Sonner />
 
-            <NavigationDirectionProvider>
-              <BackButtonHandler />
-              <AnimatedRoutes />
-            </NavigationDirectionProvider>
+            <div className="relative min-h-screen overflow-hidden bg-background">
+              <NavigationDirectionProvider>
+                <BackButtonHandler />
+                <AnimatedRoutes />
+              </NavigationDirectionProvider>
+            </div>
             <NotificationPrompt />
             <OfflineIndicator />
             <DespiaInitializer />
