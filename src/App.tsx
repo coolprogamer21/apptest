@@ -154,7 +154,7 @@ const App = () => (
             <Toaster />
             <Sonner />
 
-            <div className="relative min-h-screen overflow-hidden">
+            <div className="relative min-h-screen overflow-hidden bg-background">
               <NavigationDirectionProvider>
                 <BackButtonHandler />
                 <AnimatedRoutes />
