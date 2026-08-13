@@ -40,9 +40,19 @@ const queryClient = new QueryClient();
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <>
-      <Routes location={location}>
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
+        transition={{ duration: 0.15, ease: "easeInOut" }}
+        className="w-full"
+      >
+        <Routes location={location}>
 
 
               <Route path={ROUTES.LOGIN} element={<Login />} />
@@ -129,8 +139,9 @@ const AnimatedRoutes = () => {
               />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
-      </Routes>
-    </>
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
   );
 };
 
