@@ -31,6 +31,7 @@ import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const BackButtonHandler = () => {
   useAndroidBackButton();
