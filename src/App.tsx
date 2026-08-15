@@ -31,6 +31,7 @@ import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const BackButtonHandler = () => {
   useAndroidBackButton();
@@ -43,7 +44,7 @@ const AnimatedRoutes = () => {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="popLayout" initial={false}>
+    <AnimatePresence initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0 }}
@@ -51,7 +52,10 @@ const AnimatedRoutes = () => {
         exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
         className="absolute inset-0 w-full overflow-y-auto bg-background"
       >
+        <ErrorBoundary key={location.pathname}>
         <Routes location={location}>
+
+
 
 
               <Route path={ROUTES.LOGIN} element={<Login />} />
@@ -140,6 +144,7 @@ const AnimatedRoutes = () => {
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
         </Routes>
+        </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
   );

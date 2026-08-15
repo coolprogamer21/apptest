@@ -42,6 +42,16 @@ const fetchPosts = async (): Promise<Post[]> => {
   }));
 };
 
+const notifyAnnouncement = async (action: "created" | "deleted", preview?: string) => {
+  try {
+    await supabase.functions.invoke("send-announcement-notification", {
+      body: { action, preview: preview?.slice(0, 140) },
+    });
+  } catch (err) {
+    console.error("Failed to send announcement notification:", err);
+  }
+};
+
 export const usePosts = () => {
   const queryClient = useQueryClient();
 
@@ -90,6 +100,7 @@ export const usePosts = () => {
       .insert({ author_id: userId, content, image_path: imagePath });
 
     if (error) throw error;
+    await notifyAnnouncement("created", content);
     await queryClient.invalidateQueries({ queryKey: ["posts"] });
   };
 
@@ -99,6 +110,7 @@ export const usePosts = () => {
     if (post.image_path) {
       await supabase.storage.from(BUCKET).remove([post.image_path]);
     }
+    await notifyAnnouncement("deleted");
     await queryClient.invalidateQueries({ queryKey: ["posts"] });
   };
 
