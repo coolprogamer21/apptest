@@ -43,7 +43,7 @@ const AnimatedRoutes = () => {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="popLayout" initial={false}>
+    <AnimatePresence initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0 }}
@@ -51,7 +51,10 @@ const AnimatedRoutes = () => {
         exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
         className="absolute inset-0 w-full overflow-y-auto bg-background"
       >
+        <ErrorBoundary key={location.pathname}>
         <Routes location={location}>
+
+
 
 
               <Route path={ROUTES.LOGIN} element={<Login />} />
