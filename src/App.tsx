@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NavigationDirectionProvider } from "@/contexts/NavigationDirection";
@@ -40,16 +40,14 @@ const queryClient = new QueryClient();
 
 const AnimatedRoutes = () => {
   const location = useLocation();
-  const shouldReduceMotion = useReducedMotion();
 
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div
         key={location.pathname}
-        initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
-        animate={{ opacity: 1, transition: { duration: 0.15, ease: "easeOut" } }}
-        exit={{ opacity: 0, transition: { duration: 0.1, ease: "easeIn" } }}
-        transition={shouldReduceMotion ? { duration: 0 } : undefined}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: { duration: 0.16, ease: "easeOut" } }}
+        exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
         className="absolute inset-0 w-full overflow-y-auto bg-background"
       >
         <Routes location={location}>
