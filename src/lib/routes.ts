@@ -4,6 +4,7 @@ export const ROUTES = {
   LOGIN: '/login',
   CALENDAR: '/calendar',
   LIVE: '/live',
+  ANNOUNCEMENTS: '/announcements',
   EVENT_DETAILS: '/event/:id',
   ADMIN_EVENTS: '/admin/events',
   ADMIN_EVENT_NEW: '/admin/event/new',
