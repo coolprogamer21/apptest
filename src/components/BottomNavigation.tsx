@@ -1,4 +1,4 @@
-import { Home, Calendar, Bell, User, Radio, Check } from "lucide-react";
+import { Home, Calendar, Bell, User, Radio, Check, Megaphone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
