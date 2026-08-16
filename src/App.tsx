@@ -61,14 +61,8 @@ const AnimatedRoutes = () => {
 
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
-              <Route 
-                path={ROUTES.ANNOUNCEMENTS} 
-                element={
-                  <ProtectedRoute>
-                    <Announcements />
-                  </ProtectedRoute>
-                } 
-              />
+              <Route path={ROUTES.ANNOUNCEMENTS} element={<Announcements />} />
+
 
               <Route 
                 path={ROUTES.HOME} 
