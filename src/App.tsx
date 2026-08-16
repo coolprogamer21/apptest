@@ -150,7 +150,9 @@ const AnimatedRoutes = () => {
         </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
+    </ErrorBoundary>
   );
+
 };
 
 const App = () => (
