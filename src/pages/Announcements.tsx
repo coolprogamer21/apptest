@@ -1,6 +1,18 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { ImagePlus, Loader2, Send, Trash2, X, Megaphone } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  ImagePlus,
+  Loader2,
+  MoreHorizontal,
+  Pencil,
+  Send,
+  Trash2,
+  X,
+  Megaphone,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Layout } from "@/components/Layout";
@@ -18,14 +30,29 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { usePosts, Post } from "@/hooks/usePosts";
 import { useRole } from "@/hooks/useRole";
+import { getAnnouncementRoute } from "@/lib/routes";
 
 const MAX_IMAGE_MB = 5;
 
 const Announcements = () => {
   const { isPastor } = useRole();
-  const { posts, loading, createPost, deletePost } = usePosts();
+  const navigate = useNavigate();
+  const { posts, loading, createPost, updatePost, setPublished, deletePost } = usePosts();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [content, setContent] = useState("");
@@ -33,6 +60,11 @@ const Announcements = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Post | null>(null);
+
+  const [editing, setEditing] = useState<Post | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [editRemoveImage, setEditRemoveImage] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
@@ -80,6 +112,38 @@ const Announcements = () => {
       toast.error(err instanceof Error ? err.message : "Could not delete post");
     } finally {
       setPendingDelete(null);
+    }
+  };
+
+  const openEdit = (post: Post) => {
+    setEditing(post);
+    setEditContent(post.content ?? "");
+    setEditRemoveImage(false);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editing) return;
+    setSavingEdit(true);
+    try {
+      await updatePost(editing, {
+        content: editContent.trim(),
+        removeImage: editRemoveImage,
+      });
+      toast.success("Announcement updated");
+      setEditing(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update announcement");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleTogglePublished = async (post: Post) => {
+    try {
+      await setPublished(post, !post.published);
+      toast.success(post.published ? "Announcement hidden" : "Announcement published");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not update visibility");
     }
   };
 
@@ -160,47 +224,123 @@ const Announcements = () => {
             {posts.map((post) => (
               <article
                 key={post.id}
-                className="rounded-2xl border border-border/40 bg-card overflow-hidden"
+                className={`rounded-2xl border border-border/40 bg-card overflow-hidden ${
+                  post.published ? "" : "opacity-70"
+                }`}
               >
                 <div className="flex items-center justify-between px-4 pt-4">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">Williamsport Assembly</p>
                     <p className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
+                      {!post.published && " · Hidden"}
                     </p>
                   </div>
                   {isPastor && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Delete post"
-                      onClick={() => setPendingDelete(post)}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Announcement options"
+                          className="text-muted-foreground"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEdit(post)}>
+                          <Pencil className="h-4 w-4 mr-2" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleTogglePublished(post)}>
+                          {post.published ? (
+                            <>
+                              <EyeOff className="h-4 w-4 mr-2" />
+                              Hide
+                            </>
+                          ) : (
+                            <>
+                              <Eye className="h-4 w-4 mr-2" />
+                              Publish
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => setPendingDelete(post)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                 </div>
 
-                {post.content && (
-                  <p className="px-4 py-3 text-sm text-foreground whitespace-pre-wrap break-words">
-                    {post.content}
-                  </p>
-                )}
+                <button
+                  type="button"
+                  onClick={() => navigate(getAnnouncementRoute(post.id))}
+                  className="block w-full text-left"
+                >
+                  {post.content && (
+                    <p className="px-4 py-3 text-sm text-foreground whitespace-pre-wrap break-words">
+                      {post.content}
+                    </p>
+                  )}
 
-                {post.imageUrl && (
-                  <img
-                    src={post.imageUrl}
-                    alt="Announcement attachment"
-                    loading="lazy"
-                    className="w-full object-cover"
-                  />
-                )}
+                  {post.imageUrl && (
+                    <img
+                      src={post.imageUrl}
+                      alt="Announcement attachment"
+                      loading="lazy"
+                      className="w-full object-cover"
+                    />
+                  )}
+                </button>
               </article>
             ))}
           </div>
         )}
       </PageTransition>
+
+      <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit announcement</DialogTitle>
+          </DialogHeader>
+          <Textarea
+            value={editContent}
+            onChange={(e) => setEditContent(e.target.value)}
+            className="min-h-[120px] resize-none"
+          />
+          {editing?.imageUrl && !editRemoveImage && (
+            <div className="relative overflow-hidden rounded-xl">
+              <img src={editing.imageUrl} alt="Current attachment" className="w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setEditRemoveImage(true)}
+                aria-label="Remove image"
+                className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur flex items-center justify-center"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {editRemoveImage && (
+            <p className="text-xs text-muted-foreground">Image will be removed when you save.</p>
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveEdit} disabled={savingEdit}>
+              {savingEdit && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!pendingDelete} onOpenChange={(open) => !open && setPendingDelete(null)}>
         <AlertDialogContent>
