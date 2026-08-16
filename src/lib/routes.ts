@@ -20,3 +20,6 @@ export const getEventRoute = (id: string) => `/event/${id}`;
 
 // Helper function to generate event edit route
 export const getEventEditRoute = (id: string) => `/admin/event/edit/${id}`;
+
+// Helper function to generate announcement detail route
+export const getAnnouncementRoute = (id: string) => `/announcements/${id}`;

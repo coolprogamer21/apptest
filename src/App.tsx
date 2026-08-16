@@ -18,6 +18,7 @@ import Dashboard from "./pages/Dashboard";
 import Calendar from "./pages/Calendar";
 import Live from "./pages/Live";
 import Announcements from "./pages/Announcements";
+import AnnouncementDetails from "./pages/AnnouncementDetails";
 import EventDetails from "./pages/EventDetails";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
@@ -62,6 +63,7 @@ const AnimatedRoutes = () => {
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
               <Route path={ROUTES.ANNOUNCEMENTS} element={<Announcements />} />
+              <Route path={ROUTES.ANNOUNCEMENT_DETAILS} element={<AnnouncementDetails />} />
 
 
               <Route 
