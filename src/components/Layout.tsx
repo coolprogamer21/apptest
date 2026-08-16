@@ -36,18 +36,30 @@ export const Layout = ({
     [location.pathname]
   );
 
+  const lastNavAt = useRef(0);
+
+  const goTo = (index: number) => {
+    // Ignore swipes while a modal/sheet has locked the page.
+    if (document.body.hasAttribute("data-scroll-locked")) return;
+    // Debounce so one flick can't queue multiple navigations.
+    const now = Date.now();
+    if (now - lastNavAt.current < 400) return;
+    lastNavAt.current = now;
+    navigate(NAV_ORDER[index]);
+  };
+
   const { handlers } = useSwipeGesture<HTMLDivElement>({
     onSwipeLeft: () => {
       if (currentIndex >= 0 && currentIndex < NAV_ORDER.length - 1) {
-        navigate(NAV_ORDER[currentIndex + 1]);
+        goTo(currentIndex + 1);
       }
     },
     onSwipeRight: () => {
       if (currentIndex > 0) {
-        navigate(NAV_ORDER[currentIndex - 1]);
+        goTo(currentIndex - 1);
       }
     },
-    threshold: 30,
+    threshold: 45,
   });
 
   return (
