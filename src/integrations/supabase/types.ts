@@ -143,6 +143,24 @@ export type Database = {
           },
         ]
       }
+      notification_dedupe: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+        }
+        Relationships: []
+      }
       notification_preferences: {
         Row: {
           created_at: string
@@ -224,6 +242,7 @@ export type Database = {
           created_at: string
           id: string
           image_path: string | null
+          published: boolean
           updated_at: string
         }
         Insert: {
@@ -232,6 +251,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_path?: string | null
+          published?: boolean
           updated_at?: string
         }
         Update: {
@@ -240,6 +260,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_path?: string | null
+          published?: boolean
           updated_at?: string
         }
         Relationships: []

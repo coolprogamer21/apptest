@@ -5,6 +5,7 @@ export const ROUTES = {
   CALENDAR: '/calendar',
   LIVE: '/live',
   ANNOUNCEMENTS: '/announcements',
+  ANNOUNCEMENT_DETAILS: '/announcements/:id',
   EVENT_DETAILS: '/event/:id',
   ADMIN_EVENTS: '/admin/events',
   ADMIN_EVENT_NEW: '/admin/event/new',
@@ -19,3 +20,6 @@ export const getEventRoute = (id: string) => `/event/${id}`;
 
 // Helper function to generate event edit route
 export const getEventEditRoute = (id: string) => `/admin/event/edit/${id}`;
+
+// Helper function to generate announcement detail route
+export const getAnnouncementRoute = (id: string) => `/announcements/${id}`;
