@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from "react";
+import { ReactNode, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { HamburgerMenu } from "./HamburgerMenu";
 import { BottomNavigation } from "./BottomNavigation";
