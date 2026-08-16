@@ -195,7 +195,7 @@ export const usePosts = () => {
     const userId = userData.user?.id;
     if (!userId) throw new Error("You must be signed in.");
 
-    const patch: Record<string, unknown> = {};
+    const patch: { content?: string; image_path?: string | null } = {};
     if (updates.content !== undefined) patch.content = updates.content;
 
     let oldImageToRemove: string | null = null;
