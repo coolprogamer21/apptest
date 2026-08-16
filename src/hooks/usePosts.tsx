@@ -43,14 +43,26 @@ const fetchPosts = async (): Promise<Post[]> => {
 };
 
 const notifyAnnouncement = async (action: "created" | "deleted", preview?: string) => {
-  try {
-    await supabase.functions.invoke("send-announcement-notification", {
-      body: { action, preview: preview?.slice(0, 140) },
-    });
-  } catch (err) {
-    console.error("Failed to send announcement notification:", err);
+  const { data: sessionData } = await supabase.auth.getSession();
+  const token = sessionData.session?.access_token;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const { data, error } = await supabase.functions.invoke("send-announcement-notification", {
+        body: { action, preview: preview?.slice(0, 140) },
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (error) throw error;
+      console.log("Announcement notification sent:", data);
+      return true;
+    } catch (err) {
+      console.error(`Announcement notification attempt ${attempt} failed:`, err);
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 800));
+    }
   }
+  return false;
 };
+
 
 export const usePosts = () => {
   const queryClient = useQueryClient();

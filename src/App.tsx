@@ -44,6 +44,7 @@ const AnimatedRoutes = () => {
   const location = useLocation();
 
   return (
+    <ErrorBoundary resetKey={location.pathname}>
     <AnimatePresence initial={false}>
       <motion.div
         key={location.pathname}
@@ -61,6 +62,8 @@ const AnimatedRoutes = () => {
               <Route path={ROUTES.LOGIN} element={<Login />} />
               <Route path="/install" element={<Install />} />
               <Route path={ROUTES.ANNOUNCEMENTS} element={<Announcements />} />
+
+
               <Route 
                 path={ROUTES.HOME} 
                 element={
@@ -147,7 +150,9 @@ const AnimatedRoutes = () => {
         </ErrorBoundary>
       </motion.div>
     </AnimatePresence>
+    </ErrorBoundary>
   );
+
 };
 
 const App = () => (

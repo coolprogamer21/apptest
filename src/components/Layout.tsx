@@ -9,10 +9,12 @@ import { ROUTES } from "@/lib/routes";
 const NAV_ORDER = [
   ROUTES.HOME,
   ROUTES.CALENDAR,
+  ROUTES.ANNOUNCEMENTS,
   ROUTES.LIVE,
   ROUTES.NOTIFICATIONS,
   ROUTES.PROFILE,
 ];
+
 
 interface LayoutProps {
   children: ReactNode;

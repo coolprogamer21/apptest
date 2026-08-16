@@ -1,4 +1,4 @@
-import { Menu, Settings, Shield, Home, Users, Megaphone } from "lucide-react";
+import { Menu, Settings, Shield, Home, Users } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -37,8 +37,8 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
 
   const menuItems = [
     { to: ROUTES.HOME, icon: Home, label: "Home" },
-    { to: ROUTES.ANNOUNCEMENTS, icon: Megaphone, label: "Announcements" },
   ];
+
 
   const adminItems = [
     { to: ROUTES.ADMIN_EVENTS, icon: Shield, label: "Manage Events" },
