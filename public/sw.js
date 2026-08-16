@@ -142,16 +142,26 @@ self.addEventListener('notificationclick', (event) => {
   
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true })
-      .then(clientList => {
-        // Check if there's already a window open
-        for (let client of clientList) {
-          if (client.url === urlToOpen && 'focus' in client) {
-            return client.focus();
+      .then(async (clientList) => {
+        const target = new URL(urlToOpen, self.location.origin);
+
+        for (const client of clientList) {
+          // Reuse any open app window and deep link it to the target page.
+          if ('focus' in client) {
+            const focused = await client.focus();
+            if ('navigate' in client && new URL(client.url).pathname !== target.pathname) {
+              try {
+                return await client.navigate(target.href);
+              } catch (err) {
+                console.warn('Client navigate failed:', err);
+              }
+            }
+            return focused;
           }
         }
-        // Open new window if none exists
+
         if (clients.openWindow) {
-          return clients.openWindow(urlToOpen);
+          return clients.openWindow(target.href);
         }
       })
   );
