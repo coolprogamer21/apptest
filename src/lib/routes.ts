@@ -5,6 +5,7 @@ export const ROUTES = {
   CALENDAR: '/calendar',
   LIVE: '/live',
   ANNOUNCEMENTS: '/announcements',
+  ANNOUNCEMENT_DETAILS: '/announcements/:id',
   EVENT_DETAILS: '/event/:id',
   ADMIN_EVENTS: '/admin/events',
   ADMIN_EVENT_NEW: '/admin/event/new',
