@@ -96,7 +96,9 @@ serve(async (req) => {
 
     const generatedEvents: any[] = [];
     const skippedEvents: string[] = [];
-    const today = new Date();
+    // work in UTC date-only terms so no partial-day drift occurs
+    const todayStr = new Date().toISOString().split("T")[0];
+    const today = new Date(`${todayStr}T00:00:00Z`);
     const lookAheadDays = 60; // Generate events for the next 60 days
 
     for (const event of recurringEvents || []) {
@@ -106,8 +108,10 @@ serve(async (req) => {
         skippedEvents.push(event.title);
         continue;
       }
-      const eventDate = new Date(event.date);
-      const endDate = event.recurrence_end_date ? new Date(event.recurrence_end_date) : null;
+      const eventDate = new Date(`${event.date}T00:00:00Z`);
+      const endDate = event.recurrence_end_date
+        ? new Date(`${event.recurrence_end_date}T00:00:00Z`)
+        : null;
       
       // Calculate next occurrence dates
       const nextDates = calculateNextOccurrences(
@@ -121,13 +125,16 @@ serve(async (req) => {
       for (const nextDate of nextDates) {
         // Check if this instance already exists
         const dateStr = nextDate.toISOString().split("T")[0];
-        
+
+        // never duplicate the parent occurrence itself
+        if (dateStr === event.date) continue;
+
         const { data: existing } = await supabase
           .from("events")
           .select("id")
           .eq("parent_event_id", event.id)
           .eq("date", dateStr)
-          .single();
+          .maybeSingle();
 
         if (!existing) {
           // Create the instance
@@ -144,6 +151,7 @@ serve(async (req) => {
               created_by: event.created_by,
               parent_event_id: event.id,
               is_recurring: false,
+              attendee_count: event.attendee_count ?? null,
             })
             .select()
             .single();
@@ -196,19 +204,22 @@ function calculateNextOccurrences(
 ): Date[] {
   const dates: Date[] = [];
   const maxDate = new Date(today);
-  maxDate.setDate(maxDate.getDate() + lookAheadDays);
+  maxDate.setUTCDate(maxDate.getUTCDate() + lookAheadDays);
 
   let currentDate = new Date(startDate);
 
-  // Move currentDate forward until it's >= today
-  while (currentDate < today) {
+  // Move currentDate forward until it's on/after today (date granularity).
+  // Guarded so a bad/unknown pattern can never loop forever.
+  let guard = 0;
+  while (currentDate < today && guard++ < 5000) {
     currentDate = getNextDate(currentDate, pattern);
   }
 
   // Generate dates within the look-ahead window
-  while (currentDate <= maxDate) {
+  let iterations = 0;
+  while (currentDate <= maxDate && iterations++ < 400) {
     if (endDate && currentDate > endDate) break;
-    
+
     dates.push(new Date(currentDate));
     currentDate = getNextDate(currentDate, pattern);
   }
@@ -219,24 +230,30 @@ function calculateNextOccurrences(
 function getNextDate(current: Date, pattern: string): Date {
   const next = new Date(current);
 
-  switch (pattern) {
+  switch ((pattern || "weekly").toLowerCase()) {
     case "daily":
-      next.setDate(next.getDate() + 1);
+      next.setUTCDate(next.getUTCDate() + 1);
       break;
     case "weekly":
-      next.setDate(next.getDate() + 7);
+      next.setUTCDate(next.getUTCDate() + 7);
       break;
     case "biweekly":
-      next.setDate(next.getDate() + 14);
+      next.setUTCDate(next.getUTCDate() + 14);
       break;
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
+    case "monthly": {
+      // keep the day-of-month stable, clamping short months
+      const day = next.getUTCDate();
+      next.setUTCDate(1);
+      next.setUTCMonth(next.getUTCMonth() + 1);
+      const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+      next.setUTCDate(Math.min(day, lastDay));
       break;
+    }
     case "yearly":
-      next.setFullYear(next.getFullYear() + 1);
+      next.setUTCFullYear(next.getUTCFullYear() + 1);
       break;
     default:
-      next.setDate(next.getDate() + 7);
+      next.setUTCDate(next.getUTCDate() + 7);
   }
 
   return next;
