@@ -5,14 +5,67 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key',
 };
 
-// Reminder time mappings in minutes
-const reminderTimeMinutes: Record<string, number> = {
-  '15 minutes': 15,
-  '30 minutes': 30,
-  '1 hour': 60,
-  '2 hours': 120,
-  '1 day': 1440,
-};
+const CHURCH_TZ = 'America/New_York';
+
+// Offset (ms) of the church timezone at a given UTC instant
+function tzOffsetMs(ts: number): number {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: CHURCH_TZ,
+    hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  });
+  const parts = Object.fromEntries(
+    dtf.formatToParts(new Date(ts)).map((p) => [p.type, p.value])
+  ) as Record<string, string>;
+  const hour = parts.hour === '24' ? '0' : parts.hour;
+  const asUTC = Date.UTC(
+    Number(parts.year), Number(parts.month) - 1, Number(parts.day),
+    Number(hour), Number(parts.minute), Number(parts.second)
+  );
+  return asUTC - ts;
+}
+
+// Interpret a stored (date, time) pair as church-local wall time -> UTC instant
+function churchTimeToUtc(dateStr: string, timeStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh = 0, mi = 0, ss = 0] = (timeStr || '00:00:00').split(':').map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mi, ss);
+  // two passes so DST transitions resolve correctly
+  let utc = guess - tzOffsetMs(guess);
+  utc = guess - tzOffsetMs(utc);
+  return new Date(utc);
+}
+
+// reminder_time is a Postgres interval: "01:00:00", "1 day", "00:15:00", ...
+function parseReminderMinutes(value: unknown): number {
+  if (value == null) return 60;
+  if (typeof value === 'number') return value;
+  if (typeof value === 'object') {
+    const v = value as Record<string, number>;
+    return (v.days || 0) * 1440 + (v.hours || 0) * 60 + (v.minutes || 0) + Math.round((v.seconds || 0) / 60);
+  }
+  const str = String(value).trim().toLowerCase();
+  let minutes = 0;
+  const dayMatch = str.match(/(\d+)\s*day/);
+  if (dayMatch) minutes += Number(dayMatch[1]) * 1440;
+  const hourWord = str.match(/(\d+)\s*hour/);
+  if (hourWord) minutes += Number(hourWord[1]) * 60;
+  const minWord = str.match(/(\d+)\s*min/);
+  if (minWord) minutes += Number(minWord[1]);
+  const clock = str.match(/(\d+):(\d{2})(?::(\d{2}))?/);
+  if (clock) minutes += Number(clock[1]) * 60 + Number(clock[2]);
+  return minutes > 0 ? minutes : 60;
+}
+
+function formatChurchTime(timeStr: string): string {
+  const [hh = 0, mi = 0] = (timeStr || '00:00').split(':').map(Number);
+  const period = hh >= 12 ? 'PM' : 'AM';
+  const hour12 = hh % 12 || 12;
+  return `${hour12}:${String(mi).padStart(2, '0')} ${period}`;
+}
+
+const MAX_REMINDER_MINUTES = 1440; // longest supported lead time (1 day)
 
 // Validate API key for cron/internal use
 function validateApiKey(req: Request): boolean {
@@ -90,14 +143,17 @@ Deno.serve(async (req) => {
 
     // Get upcoming active events
     const now = new Date();
-    const maxReminderTime = Math.max(...Object.values(reminderTimeMinutes));
-    const windowEnd = new Date(now.getTime() + maxReminderTime * 60 * 1000);
+    const maxReminderTime = MAX_REMINDER_MINUTES;
+    // pad the date range by a day on each side so timezone offsets can't
+    // exclude an event that is in range in church-local time
+    const rangeStart = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const windowEnd = new Date(now.getTime() + (maxReminderTime + 1440) * 60 * 1000);
 
     const { data: events, error: eventsError } = await supabase
       .from('events')
       .select('id, title, date, time, location')
       .eq('status', 'active')
-      .gte('date', now.toISOString().split('T')[0])
+      .gte('date', rangeStart.toISOString().split('T')[0])
       .lte('date', windowEnd.toISOString().split('T')[0]);
 
     if (eventsError) {
@@ -120,7 +176,7 @@ Deno.serve(async (req) => {
     // Process each event
     for (const event of events) {
       // Parse event datetime
-      const eventDateTime = new Date(`${event.date}T${event.time}`);
+      const eventDateTime = churchTimeToUtc(event.date, event.time);
       const minutesUntilEvent = (eventDateTime.getTime() - now.getTime()) / (1000 * 60);
 
       // Skip events that have already passed or are too far away
@@ -135,12 +191,12 @@ Deno.serve(async (req) => {
 
       for (const pref of preferences) {
         // Parse reminder time preference (e.g., "1 hour" -> 60 minutes)
-        const reminderTimeStr = String(pref.reminder_time || '1 hour');
-        const reminderMinutes = reminderTimeMinutes[reminderTimeStr] || 60;
+        const reminderMinutes = parseReminderMinutes(pref.reminder_time);
 
-        // Check if it's time to send reminder (within 5 minute window)
-        const reminderWindowStart = reminderMinutes - 5;
-        const reminderWindowEnd = reminderMinutes + 5;
+        // Fire once the lead time is reached, cron runs every 5 minutes.
+        // event_reminder_sent guarantees a single delivery per user/event.
+        const reminderWindowStart = reminderMinutes - 6;
+        const reminderWindowEnd = reminderMinutes;
 
         if (minutesUntilEvent >= reminderWindowStart && minutesUntilEvent <= reminderWindowEnd) {
           usersToRemind.push(pref.user_id);
@@ -187,7 +243,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           event_id: event.id,
           title: `Reminder: ${event.title}`,
-          message: `Starting soon at ${event.time} - ${event.location}`,
+          message: `Starting at ${formatChurchTime(event.time)} - ${event.location}`,
           type: 'event_reminder',
         }),
       });

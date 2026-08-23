@@ -14,6 +14,7 @@ import { RSVPAttendees } from "@/components/admin/RSVPAttendees";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useEffect, useState } from "react";
 import type { Event } from "@/hooks/useEvents";
+import { parseLocalDate } from "@/lib/date";
 
 export default function EventDetails() {
   const { id } = useParams();
@@ -49,7 +50,7 @@ export default function EventDetails() {
     {
       icon: Calendar,
       label: "Date",
-      value: format(new Date(event.date), "EEE, MMM d, yyyy"),
+      value: format(parseLocalDate(event.date), "EEE, MMM d, yyyy"),
     },
     {
       icon: Clock,

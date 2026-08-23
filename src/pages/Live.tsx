@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,22 +20,41 @@ interface LiveStatus {
   error?: string;
 }
 
-const fetchLiveStatus = async (): Promise<LiveStatus> => {
-  const { data, error } = await supabase.functions.invoke("check-youtube-live");
+const fetchLiveStatus = async (videoId?: string): Promise<LiveStatus> => {
+  const { data, error } = await supabase.functions.invoke("check-youtube-live", {
+    body: videoId ? { videoId } : {},
+  });
   if (error) throw error;
   return data as LiveStatus;
 };
 
 export default function Live() {
-  const { data: liveStatus, isLoading, refetch, isRefetching } = useQuery({
+  // Remember the stream we are watching so each poll can cheaply confirm
+  // it is still running instead of re-discovering it.
+  const currentVideoId = useRef<string | undefined>(undefined);
+
+  const { data: liveStatus, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["youtube-live-status"],
-    queryFn: fetchLiveStatus,
-    refetchInterval: 60000, // Check every 60 seconds
-    staleTime: 30000,
+    queryFn: async () => {
+      const result = await fetchLiveStatus(currentVideoId.current);
+      currentVideoId.current = result.isLive ? result.videoId : undefined;
+      return result;
+    },
+    refetchInterval: 30000, // poll every 30 seconds
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnReconnect: true,
+    staleTime: 0,
+    retry: 2,
   });
 
   const isLive = liveStatus?.isLive ?? false;
-  const loading = isLoading || isRefetching;
+  // Only show the checking state on the very first load / manual refresh,
+  // so background polls don't flicker the UI while a stream is playing.
+  const loading = isLoading;
+  const checking = isFetching;
+
 
   return (
     <Layout title="Watch Live">
@@ -128,10 +147,10 @@ export default function Live() {
                 <Button
                   variant="outline"
                   onClick={() => refetch()}
-                  disabled={loading}
+                  disabled={checking}
                   className="w-full gap-2"
                 >
-                  {loading ? (
+                  {checking ? (
                     <LoadingSpinner size="sm" />
                   ) : (
                     <RefreshCw className="w-4 h-4" />

@@ -5,6 +5,7 @@ import { Event } from "@/hooks/useEvents";
 import { formatTime12Hour } from "@/lib/formatTime";
 import { EventPopup } from "./EventPopup";
 import { useHaptics } from "@/hooks/useHaptics";
+import { parseLocalDate } from "@/lib/date";
 
 interface CalendarGridProps {
   currentDate: Date;
@@ -27,7 +28,7 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
   const emptyDays = Array(startDayOfWeek).fill(null);
 
   const getEventsForDay = (date: Date) => {
-    return events.filter(event => isSameDay(new Date(event.date), date));
+    return events.filter(event => isSameDay(parseLocalDate(event.date), date));
   };
 
   const handleDayClick = (date: Date, dayEvents: Event[]) => {

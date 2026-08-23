@@ -4,6 +4,7 @@ import { EventCard } from "@/components/EventCard";
 import { Badge } from "@/components/ui/badge";
 import { Event } from "@/hooks/useEvents";
 import { CalendarDays } from "lucide-react";
+import { parseLocalDate } from "@/lib/date";
 
 interface DayViewProps {
   currentDate: Date;
@@ -11,7 +12,7 @@ interface DayViewProps {
 }
 
 export const DayView = ({ currentDate, events }: DayViewProps) => {
-  const dayEvents = events.filter(event => isSameDay(new Date(event.date), currentDate));
+  const dayEvents = events.filter(event => isSameDay(parseLocalDate(event.date), currentDate));
 
   return (
     <div className="space-y-4">

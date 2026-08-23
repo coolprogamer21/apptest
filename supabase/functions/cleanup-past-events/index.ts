@@ -27,14 +27,28 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    const now = new Date().toISOString();
+    // Events are stored in church-local wall time, so compare against the
+    // current date/time in that timezone (not UTC) or we delete events early.
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        hour12: false,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+      })
+        .formatToParts(new Date())
+        .map((p) => [p.type, p.value])
+    ) as Record<string, string>;
+
+    const todayDate = `${parts.year}-${parts.month}-${parts.day}`;
+    const currentTime = `${parts.hour === "24" ? "00" : parts.hour}:${parts.minute}:${parts.second}`;
 
     // Delete events whose date+time have passed
     // Using service role bypasses RLS; DELETE does not trigger the push notification trigger (which only fires on INSERT/UPDATE)
     const { data, error } = await supabase
       .from("events")
       .delete()
-      .lt("date", now.split("T")[0]) // events with date before today are definitely past
+      .lt("date", todayDate) // events with date before today are definitely past
       .select("id, title");
 
     if (error) {
@@ -46,8 +60,7 @@ Deno.serve(async (req) => {
     }
 
     // Also delete events from today where the time has passed
-    const todayDate = now.split("T")[0];
-    const currentTime = now.split("T")[1].substring(0, 8); // HH:MM:SS
+
 
     const { data: todayData, error: todayError } = await supabase
       .from("events")
