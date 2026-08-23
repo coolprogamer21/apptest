@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Event } from "@/hooks/useEvents";
 import { formatTime12Hour } from "@/lib/formatTime";
 import { Clock, MapPin } from "lucide-react";
+import { parseLocalDate } from "@/lib/date";
 
 interface WeekViewProps {
   currentDate: Date;
@@ -18,7 +19,7 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
   const daysInWeek = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getEventsForDay = (date: Date) => {
-    return events.filter(event => isSameDay(new Date(event.date), date));
+    return events.filter(event => isSameDay(parseLocalDate(event.date), date));
   };
 
   return (

@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 import { useEvents } from "@/hooks/useEvents";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { parseLocalDate } from "@/lib/date";
 
 export default function AdminEvents() {
   const navigate = useNavigate();
@@ -139,7 +140,7 @@ export default function AdminEvents() {
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {format(new Date(event.date), "MMM d, yyyy")} · {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")} · {event.location}
+                      {format(parseLocalDate(event.date), "MMM d, yyyy")} · {format(parse(event.time, "HH:mm:ss", new Date()), "h:mm a")} · {event.location}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">

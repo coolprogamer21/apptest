@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import type { Event } from "@/hooks/useEvents";
 import { format } from "date-fns";
+import { parseLocalDate } from "@/lib/date";
 
 export default function EditEvent() {
   const { id } = useParams();
@@ -86,7 +87,7 @@ export default function EditEvent() {
 
   const initialData = {
     title: event.title,
-    date: new Date(event.date),
+    date: parseLocalDate(event.date),
     time: event.time.substring(0, 5),
     location: event.location,
     category: event.category,
