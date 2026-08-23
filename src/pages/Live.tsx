@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useRef } from "react";
 import { Layout } from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -147,10 +147,10 @@ export default function Live() {
                 <Button
                   variant="outline"
                   onClick={() => refetch()}
-                  disabled={loading}
+                  disabled={checking}
                   className="w-full gap-2"
                 >
-                  {loading ? (
+                  {checking ? (
                     <LoadingSpinner size="sm" />
                   ) : (
                     <RefreshCw className="w-4 h-4" />
