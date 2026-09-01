@@ -29,7 +29,7 @@ export const BottomNavigation = () => {
   const navItems = [
     { icon: Home, label: "Home", path: ROUTES.HOME },
     { icon: Calendar, label: "Calendar", path: ROUTES.CALENDAR },
-    { icon: Megaphone, label: "News", path: ROUTES.ANNOUNCEMENTS },
+    { icon: Megaphone, label: "Posts", path: ROUTES.ANNOUNCEMENTS },
     { icon: Radio, label: "Live", path: ROUTES.LIVE },
     { icon: Bell, label: "Alerts", path: ROUTES.NOTIFICATIONS, badge: unreadCount },
     { icon: User, label: "Profile", path: ROUTES.PROFILE },
