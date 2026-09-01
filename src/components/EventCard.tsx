@@ -6,6 +6,7 @@ import { getEventRoute } from "@/lib/routes";
 import { Event } from "@/hooks/useEvents";
 import { formatTime12Hour } from "@/lib/formatTime";
 import { useHaptics } from "@/hooks/useHaptics";
+import { parseLocalDate } from "@/lib/date";
 
 interface EventCardProps {
   event: Event;
@@ -39,7 +40,7 @@ export const EventCard = ({ event }: EventCardProps) => {
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-primary/60" />
-            {format(new Date(date), "EEE, MMM d")}
+            {format(parseLocalDate(date), "EEE, MMM d")}
           </span>
           <span className="flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-primary/60" />
