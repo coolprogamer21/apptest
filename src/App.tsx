@@ -27,6 +27,7 @@ import AdminEvents from "./pages/admin/AdminEvents";
 import AddEvent from "./pages/admin/AddEvent";
 import EditEvent from "./pages/admin/EditEvent";
 import UserRoles from "./pages/admin/UserRoles";
+import AdminPanel from "./pages/admin/AdminPanel";
 import NotFound from "./pages/NotFound";
 import { ROUTES } from "@/lib/routes";
 import { AdminRoute } from "./components/AdminRoute";
@@ -112,6 +113,14 @@ const AnimatedRoutes = () => {
                   <ProtectedRoute>
                     <Notifications />
                   </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path={ROUTES.ADMIN} 
+                element={
+                  <AdminRoute>
+                    <AdminPanel />
+                  </AdminRoute>
                 } 
               />
               <Route 
