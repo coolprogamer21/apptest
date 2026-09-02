@@ -1,4 +1,4 @@
-import { Menu, Settings, Shield, Home, Users, CalendarCog } from "lucide-react";
+import { Menu, Settings, Shield, Home } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -41,9 +41,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
 
 
   const adminItems = [
-    { to: ROUTES.ADMIN, icon: Shield, label: "Admin Panel" },
-    { to: ROUTES.ADMIN_EVENTS, icon: CalendarCog, label: "Manage Events" },
-    { to: ROUTES.ADMIN_USER_ROLES, icon: Users, label: "Manage Users" },
+    { to: ROUTES.ADMIN, icon: Shield, label: "Pastor Dashboard" },
   ];
 
   const bottomItems = [

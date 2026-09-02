@@ -73,7 +73,7 @@ export const Layout = ({
         <header className="w-full bg-background/80 backdrop-blur-xl border-b border-border/30">
           <div className="max-w-screen-xl mx-auto px-3 sm:px-4 h-12 sm:h-14 flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
-              <HamburgerMenu isAdmin={isPastor} />
+              {isPastor && <HamburgerMenu isAdmin={isPastor} />}
               {title && (
                 <h1 className="text-base sm:text-lg font-bold text-foreground truncate">{title}</h1>
               )}
