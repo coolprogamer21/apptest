@@ -24,7 +24,7 @@ export default function AdminPanel() {
     <Layout showBottomNav={false}>
       <PageTransition>
         <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4">
-          <h1 className="text-2xl font-bold">Admin Panel</h1>
+          <h1 className="text-2xl font-bold">Pastor Dashboard</h1>
 
           {/* Mobile: collapsible sections */}
           <Accordion
