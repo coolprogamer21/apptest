@@ -177,8 +177,8 @@ export const UsersSection = () => {
       <div className="space-y-2">
         {filteredUsers.map((user) => (
           <Card key={user.id} className="rounded-2xl">
-            <CardContent className="p-3 flex items-center gap-3">
-              <Avatar className="h-9 w-9">
+            <CardContent className="p-3 flex flex-wrap items-center gap-2 sm:gap-3">
+              <Avatar className="h-9 w-9 shrink-0">
                 <AvatarImage src={user.avatar_url || undefined} alt={user.full_name || "User"} />
                 <AvatarFallback className="text-xs bg-primary/10 text-primary">
                   {getInitials(user.full_name)}
@@ -206,7 +206,7 @@ export const UsersSection = () => {
                 }}
                 disabled={user.id === currentUser?.id}
               >
-                <SelectTrigger className="w-[120px]">
+                <SelectTrigger className="w-full sm:w-[120px] basis-full sm:basis-auto">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
