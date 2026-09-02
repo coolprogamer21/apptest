@@ -1,4 +1,4 @@
-import { Menu, Settings, Shield, Home, Users } from "lucide-react";
+import { Menu, Settings, Shield, Home, Users, CalendarCog } from "lucide-react";
 import {
   Sheet,
   SheetContent,
