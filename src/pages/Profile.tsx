@@ -10,7 +10,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { LogOut, Save, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
+import { LogOut, Save, Shield, Camera, Sun, Moon, Monitor, Eye } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -40,7 +42,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile, loading: profileLoading, updateProfile, refetch } = useProfile();
-  const { role } = useRole();
+  const { role, isActualPastor, viewAsMember, setViewAsMember } = useRole();
   const { theme, setTheme } = useTheme();
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [updating, setUpdating] = useState(false);
@@ -186,6 +188,27 @@ export default function Profile() {
               ))}
             </div>
           </div>
+
+          {/* Pastor view mode */}
+          {isActualPastor && (
+            <div className="rounded-2xl border border-border/50 bg-card p-4 sm:p-5 space-y-3 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">View Mode</h3>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Eye className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm">View as member</span>
+                </div>
+                <Switch
+                  checked={viewAsMember}
+                  onCheckedChange={(checked) => {
+                    setViewAsMember(checked);
+                    toast.success(checked ? "Viewing as a member" : "Pastor tools restored");
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
 
           {/* Logout */}
           <div className="rounded-2xl border border-border/50 bg-card p-4 sm:p-5 space-y-3 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
