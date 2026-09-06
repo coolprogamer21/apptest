@@ -10,7 +10,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { LogOut, Save, Shield, Camera, Sun, Moon, Monitor } from "lucide-react";
+import { LogOut, Save, Shield, Camera, Sun, Moon, Monitor, Eye } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -40,7 +42,7 @@ export default function Profile() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { profile, loading: profileLoading, updateProfile, refetch } = useProfile();
-  const { role } = useRole();
+  const { role, isActualPastor, viewAsMember, setViewAsMember } = useRole();
   const { theme, setTheme } = useTheme();
   const [fullName, setFullName] = useState(profile?.full_name || "");
   const [updating, setUpdating] = useState(false);
