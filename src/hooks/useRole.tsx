@@ -42,14 +42,15 @@ export const useRole = () => {
   const { data: role = null, isLoading: loading } = useQuery({
     queryKey: ["user-role", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user!.id)
-        .maybeSingle();
+      // Resolve the role via the server-side security-definer function
+      // instead of reading the user_roles table directly.
+      const { data: isPastor, error } = await supabase.rpc("has_role", {
+        _user_id: user!.id,
+        _role: "pastor",
+      });
 
       if (error) throw error;
-      return (data?.role as AppRole) ?? null;
+      return (isPastor ? "pastor" : "member") as AppRole;
     },
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutes
