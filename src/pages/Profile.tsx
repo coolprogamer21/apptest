@@ -187,6 +187,27 @@ export default function Profile() {
             </div>
           </div>
 
+          {/* Pastor view mode */}
+          {isActualPastor && (
+            <div className="rounded-2xl border border-border/50 bg-card p-4 sm:p-5 space-y-3 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">View Mode</h3>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Eye className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm">View as member</span>
+                </div>
+                <Switch
+                  checked={viewAsMember}
+                  onCheckedChange={(checked) => {
+                    setViewAsMember(checked);
+                    toast.success(checked ? "Viewing as a member" : "Pastor tools restored");
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+
           {/* Logout */}
           <div className="rounded-2xl border border-border/50 bg-card p-4 sm:p-5 space-y-3 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
             <p className="text-xs text-muted-foreground">App Version 1.0.0</p>
