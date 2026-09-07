@@ -24,15 +24,15 @@ export const EventCard = ({ event }: EventCardProps) => {
 
   return (
     <button
-      className="group w-full text-left rounded-xl overflow-hidden border border-border/60 bg-card hover:border-primary/35 hover:shadow-lg hover:shadow-primary/5 transition-all duration-200 ease-out active:scale-[0.98]"
+      className="group w-full text-left rounded-2xl overflow-hidden border border-border/50 bg-card hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 ease-out hover:-translate-y-1 active:translate-y-0 active:scale-[0.98]"
       onClick={handleClick}
     >
-      <div className="p-4 sm:p-5 space-y-4">
+      <div className="p-4 sm:p-5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-base sm:text-lg font-semibold line-clamp-2 group-hover:text-primary transition-colors duration-300">
             {title}
           </h3>
-          <Badge variant="secondary" className="shrink-0 text-[10px] sm:text-xs font-semibold rounded-md px-2.5">
+          <Badge variant="secondary" className="shrink-0 text-[10px] sm:text-xs font-medium rounded-full px-2.5">
             {category}
           </Badge>
         </div>

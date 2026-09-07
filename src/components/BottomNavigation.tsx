@@ -53,9 +53,9 @@ export const BottomNavigation = () => {
         style={{ paddingBottom: 'calc(var(--safe-area-bottom) + 0.5rem)' }}
         {...handlers}
       >
-        <div className="px-3 sm:px-4">
-          <div className="max-w-lg mx-auto">
-            <div className="flex items-center justify-around h-16 bg-card/95 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 border border-border/70 rounded-xl shadow-xl shadow-background/40 overflow-hidden">
+        <div className="px-4">
+          <div className="max-w-md mx-auto">
+            <div className="flex items-center justify-around h-[60px] bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 border border-border/40 rounded-2xl shadow-lg shadow-black/[0.08] dark:shadow-black/[0.25]">
               {navItems.map((item) => {
                 const itemSelected = isSelected(item.path);
                 return (
@@ -64,7 +64,7 @@ export const BottomNavigation = () => {
                     to={item.path}
                     data-select-id={item.path}
                     className={cn(
-                      "relative flex flex-col items-center justify-center flex-1 h-full text-muted-foreground transition-all duration-200 select-none touch-none",
+                      "relative flex flex-col items-center justify-center flex-1 h-full text-muted-foreground/70 transition-all duration-200 select-none touch-none",
                       !selectionMode && "active:scale-90"
                     )}
                     activeClassName="text-primary"
@@ -73,14 +73,14 @@ export const BottomNavigation = () => {
                   >
                     {({ isActive }) => (
                       <motion.div
-                        className="relative flex flex-col items-center gap-1"
+                        className="relative flex flex-col items-center gap-0.5"
                         animate={{ scale: itemSelected ? 0.96 : 1 }}
                         transition={SPRING}
                       >
                         <div className="relative inline-flex">
                           <item.icon
                             className={cn(
-                            "h-5 w-5 transition-all duration-200",
+                              "h-[22px] w-[22px] transition-all duration-200",
                               isActive && "scale-105"
                             )}
                             strokeWidth={isActive ? 2.5 : 1.8}
@@ -108,8 +108,8 @@ export const BottomNavigation = () => {
                         </div>
                         <span
                           className={cn(
-                            "text-[9px] sm:text-[10px] font-semibold transition-all duration-200 leading-tight",
-                            isActive ? "text-primary" : "text-muted-foreground"
+                            "text-[10px] font-medium transition-all duration-200 leading-tight",
+                            isActive ? "text-primary" : "text-muted-foreground/60"
                           )}
                         >
                           {item.label}
@@ -118,7 +118,7 @@ export const BottomNavigation = () => {
                           <motion.div
                             layoutId="tab-indicator"
                             transition={SPRING}
-                            className="absolute -bottom-2.5 w-5 h-0.5 rounded-full bg-primary"
+                            className="absolute -bottom-2 w-1 h-1 rounded-full bg-primary"
                           />
                         )}
                       </motion.div>

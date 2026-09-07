@@ -237,7 +237,7 @@ export default {
   		},
   		fontFamily: {
   			sans: [
-				'Manrope',
+  				'Inter',
   				'ui-sans-serif',
   				'system-ui',
   				'-apple-system',
@@ -250,7 +250,7 @@ export default {
   				'sans-serif'
   			],
   			serif: [
-				'Sora',
+  				'Lora',
   				'ui-serif',
   				'Georgia',
   				'Cambria',
