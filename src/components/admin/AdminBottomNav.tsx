@@ -24,9 +24,9 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
       className="fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
       style={{ paddingBottom: "calc(var(--safe-area-bottom) + 0.5rem)" }}
     >
-      <div className="px-4">
-        <div className="max-w-md mx-auto">
-          <div className="flex items-center justify-around h-[60px] bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 border border-border/40 rounded-2xl shadow-lg shadow-black/[0.08] dark:shadow-black/[0.25]">
+        <div className="px-3 sm:px-4">
+        <div className="max-w-lg mx-auto">
+          <div className="flex items-center justify-around h-16 bg-card/95 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 border border-border/70 rounded-xl shadow-xl shadow-background/40 overflow-hidden">
             {ITEMS.map((item) => {
               const isActive = value === item.value;
               return (
@@ -59,7 +59,7 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
                       <motion.div
                         layoutId="admin-tab-indicator"
                         transition={SPRING}
-                        className="absolute -bottom-2 w-1 h-1 rounded-full bg-primary"
+                        className="absolute -bottom-2 w-5 h-0.5 rounded-full bg-primary"
                       />
                     )}
                   </div>

@@ -78,29 +78,24 @@ export default function Login() {
     );
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/8 via-background to-secondary/8 px-4 py-8">
-      {/* Decorative blurs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-secondary/8 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen flex items-center justify-center bg-background px-5 py-10">
       <div className="relative w-full max-w-sm animate-fade-in-up">
         {/* Logo / Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent">
+        <div className="mb-8">
+          <div className="h-1 w-10 rounded-full bg-primary mb-5" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
             Williamsport Assembly
           </h1>
         </div>
 
         {/* Form card */}
-        <div className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm shadow-xl p-5 sm:p-6">
+        <div className="rounded-xl border border-border/70 bg-card shadow-2xl shadow-background/40 p-5 sm:p-6">
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-5 h-10 p-1 rounded-xl bg-muted/50">
-              <TabsTrigger value="login" className="text-sm font-medium rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+            <TabsList className="grid w-full grid-cols-2 mb-6 h-10 p-1 rounded-lg bg-muted/70">
+              <TabsTrigger value="login" className="text-sm rounded-md">
                 Sign In
               </TabsTrigger>
-              <TabsTrigger value="signup" className="text-sm font-medium rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm">
+              <TabsTrigger value="signup" className="text-sm rounded-md">
                 Sign Up
               </TabsTrigger>
             </TabsList>

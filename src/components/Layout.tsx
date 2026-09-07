@@ -67,15 +67,15 @@ export const Layout = ({
       {/* Sticky header */}
       <div className="sticky top-0 z-50">
         <div
-          className="w-full bg-background/80 backdrop-blur-xl"
+          className="w-full bg-background/90 backdrop-blur-xl"
           style={{ height: 'var(--safe-area-top)' }}
         />
-        <header className="w-full bg-background/80 backdrop-blur-xl border-b border-border/30">
-          <div className="max-w-screen-xl mx-auto px-3 sm:px-4 h-12 sm:h-14 flex items-center justify-between">
+        <header className="w-full bg-background/90 backdrop-blur-xl border-b border-border/50">
+          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               {isPastor && <HamburgerMenu isAdmin={isPastor} />}
               {title && (
-                <h1 className="text-base sm:text-lg font-bold text-foreground truncate">{title}</h1>
+                  <h1 className="text-base sm:text-lg font-semibold text-foreground truncate">{title}</h1>
               )}
             </div>
           </div>

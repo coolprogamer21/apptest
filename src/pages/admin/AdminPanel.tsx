@@ -22,10 +22,11 @@ export default function AdminPanel() {
   return (
     <Layout showBottomNav={false}>
       <PageTransition>
-        <div className="max-w-2xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 pb-28">
-          <div>
-            <h1 className="text-2xl font-bold">Pastor Dashboard</h1>
-            <p className="text-sm text-muted-foreground">{TITLES[tab]}</p>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5 pb-28">
+          <div className="rounded-xl bg-secondary border border-border/60 p-5 shadow-lg shadow-background/30">
+            <p className="text-[11px] font-bold uppercase text-primary mb-1">Williamsport Assembly</p>
+            <h1 className="text-2xl font-bold text-secondary-foreground">Pastor Dashboard</h1>
+            <p className="text-sm text-secondary-foreground/60 mt-1">{TITLES[tab]}</p>
           </div>
 
           {tab === "users" && <UsersSection />}
