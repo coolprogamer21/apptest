@@ -55,7 +55,7 @@ export const BottomNavigation = () => {
       >
         <div className="px-4">
           <div className="max-w-md mx-auto">
-            <div className="navigation-glass flex items-center justify-around h-[60px] px-2.5">
+            <div className="navigation-glass flex items-center justify-around h-[60px] px-5">
               {navItems.map((item) => {
                 const itemSelected = isSelected(item.path);
                 return (
@@ -64,7 +64,7 @@ export const BottomNavigation = () => {
                     to={item.path}
                     data-select-id={item.path}
                     className={cn(
-                      "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       !selectionMode && "active:scale-90"
                     )}
                     activeClassName="text-primary"
