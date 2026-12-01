@@ -16,32 +16,32 @@ All colors MUST be HSL.
     --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
     /* Church color palette - Deep Navy Blue, Warm Gold, Soft Cream */
-    --background: 209 40% 96%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 97%;
+    --foreground: 0 0% 9%;
 
-    --card: 210 40% 98%;
-    --card-foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
 
-    --popover: 214 31% 91%;
-    --popover-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
 
     --primary: 200 98% 39%; /* Deep Navy Blue #1e3a8a */
     --primary-foreground: 204 100% 97%;
 
-    --secondary: 215 24% 26%; /* Warm Gold #f59e0b */
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 9%;
 
-    --muted: 215 20% 65%;
-    --muted-foreground: 222 47% 11%;
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 210 40% 98%; /* Soft Cream #fef3c7 */
-    --accent-foreground: 215 19% 34%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 9%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 85% 97%;
 
-    --border: 212 26% 83%;
-    --input: 212 26% 83%;
+    --border: 0 0% 87%;
+    --input: 0 0% 87%;
     --ring: 200 98% 39%;
 
     --radius: 0.5rem;
@@ -76,32 +76,32 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    --background: 0 0% 7%;
+    --foreground: 0 0% 69%;
 
-    --card: 217 32% 17%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 69%;
 
-    --popover: 215 24% 26%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 69%;
 
     --primary: 198 93% 59%; /* Warm Gold in dark mode */
     --primary-foreground: 204 80% 15%;
 
-    --secondary: 212 26% 83%;
-    --secondary-foreground: 228 84% 4%;
+    --secondary: 0 0% 16%;
+    --secondary-foreground: 0 0% 69%;
 
-    --muted: 215 16% 46%;
-    --muted-foreground: 210 40% 98%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 52%;
 
-    --accent: 228 84% 4%;
-    --accent-foreground: 215 20% 65%;
+    --accent: 0 0% 14%;
+    --accent-foreground: 0 0% 69%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 85% 97%;
 
-    --border: 215 19% 34%;
-    --input: 215 19% 34%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
     --ring: 198 93% 59%;
 
     --sidebar-background: 220 65% 8%;
