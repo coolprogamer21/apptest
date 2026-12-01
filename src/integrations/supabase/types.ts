@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -21,6 +21,7 @@ export type Database = {
           sent_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           id?: string
@@ -52,6 +53,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -97,6 +99,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attendee_count?: number | null
           category: Database["public"]["Enums"]["event_category"]
@@ -149,6 +152,7 @@ export type Database = {
           id: string
           idempotency_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -172,6 +176,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_cancelled?: boolean
@@ -205,6 +210,7 @@ export type Database = {
           type: Database["public"]["Enums"]["notification_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -245,6 +251,7 @@ export type Database = {
           published: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           content: string
@@ -274,6 +281,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -296,21 +304,22 @@ export type Database = {
         Row: {
           created_at: string | null
           id: string
-          subscription: Json
+          subscription: NonNullable<Json>
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
-          subscription: Json
+          subscription: NonNullable<Json>
           updated_at?: string | null
           user_id: string
         }
         Update: {
           created_at?: string | null
           id?: string
-          subscription?: Json
+          subscription?: NonNullable<Json>
           updated_at?: string | null
           user_id?: string
         }
@@ -323,6 +332,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -350,7 +360,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      trigger_event_reminders: { Args: never; Returns: undefined }
+      trigger_event_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "pastor" | "member"
