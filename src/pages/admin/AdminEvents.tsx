@@ -55,7 +55,7 @@ export default function AdminEvents() {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case "Worship": return "bg-primary/10 text-primary";
-      case "Study": return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
+      case "Study": return "bg-muted text-foreground";
       case "Youth": return "bg-green-500/10 text-green-700 dark:text-green-400";
       case "Fellowship": return "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400";
       case "Outreach": return "bg-purple-500/10 text-purple-700 dark:text-purple-400";
