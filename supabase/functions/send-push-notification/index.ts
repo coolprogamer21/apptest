@@ -110,6 +110,7 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get('Authorization');
 
     let isAuthorized = false;
+    let viaUserJwt = false;
 
     // Method 1: API key authentication (for database triggers)
     if (apiKey && expectedApiKey) {
@@ -141,6 +142,7 @@ Deno.serve(async (req) => {
         
         if (roleData) {
           isAuthorized = true;
+          viaUserJwt = true;
           console.log('Authorized via JWT (pastor role):', claimsData.user.id);
         } else {
           console.warn('JWT valid but user is not a pastor');
@@ -186,7 +188,24 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { event_id, title, message, type } = validation.data!;
+    const { event_id, type } = validation.data!;
+    let { title, message } = validation.data!;
+
+    // Signed-in callers cannot write their own text: build it from the event
+    if (viaUserJwt) {
+      const { data: ev } = await supabase.from('events').select('title').eq('id', event_id).maybeSingle();
+      if (!ev) {
+        return new Response(JSON.stringify({ error: 'Event not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      const templates: Record<NotificationType, [string, string]> = {
+        event_created: ['New Event: ', 'A new event has been added to the calendar'],
+        event_updated: ['Event Updated: ', 'Event details have been updated'],
+        event_cancelled: ['Event Cancelled: ', 'This event has been removed from the calendar'],
+        event_reminder: ['Reminder: ', 'This event is coming up soon'],
+      };
+      title = (templates[type][0] + ev.title).slice(0, 100);
+      message = templates[type][1];
+    }
     console.log('Notification details:', { event_id, title, type });
 
     // Get all push subscriptions

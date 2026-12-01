@@ -21,7 +21,7 @@ const withSignedUrls = async (posts: Post[]): Promise<Post[]> => {
 
   const { data: signed } = await supabase.storage
     .from(BUCKET)
-    .createSignedUrls(paths, 60 * 60);
+    .createSignedUrls(paths, 5 * 60);
 
   const urlByPath = new Map<string, string>();
   signed?.forEach((s) => {
