@@ -2,6 +2,8 @@ import { Users, CalendarDays, Megaphone } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/useHaptics";
+import { Button } from "@/components/ui/button";
+import { NavigationDock } from "@/components/NavigationDock";
 
 const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
 
@@ -20,26 +22,22 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
   const { impactFeedback } = useHaptics();
 
   return (
-    <nav
-      className="fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
-      style={{ paddingBottom: "calc(var(--safe-area-bottom) + 0.5rem)" }}
-    >
-      <div className="px-4">
-        <div className="max-w-md mx-auto">
-          <div className="flex items-center justify-around h-[60px] bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 border border-border/40 rounded-2xl shadow-lg shadow-black/[0.08] dark:shadow-black/[0.25]">
+    <NavigationDock aria-label="Pastor navigation">
             {ITEMS.map((item) => {
               const isActive = value === item.value;
               return (
-                <button
+                <Button
                   key={item.value}
                   type="button"
+                  variant="ghost"
+                  aria-pressed={isActive}
                   onClick={() => {
                     impactFeedback("light");
                     onChange(item.value);
                   }}
                   className={cn(
-                    "relative flex flex-col items-center justify-center flex-1 h-full transition-all duration-200 active:scale-90",
-                    isActive ? "text-primary" : "text-muted-foreground/70"
+                    "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-all duration-200 active:scale-90 [&_svg]:size-[22px]",
+                    isActive ? "text-primary" : "text-foreground/80"
                   )}
                 >
                   <div className="relative flex flex-col items-center gap-0.5">
@@ -50,7 +48,7 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
                     <span
                       className={cn(
                         "text-[10px] font-medium leading-tight",
-                        isActive ? "text-primary" : "text-muted-foreground/60"
+                        isActive ? "text-primary" : "text-foreground/80"
                       )}
                     >
                       {item.label}
@@ -63,12 +61,9 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
                       />
                     )}
                   </div>
-                </button>
+                </Button>
               );
             })}
-          </div>
-        </div>
-      </div>
-    </nav>
+    </NavigationDock>
   );
 };

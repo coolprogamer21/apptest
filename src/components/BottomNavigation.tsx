@@ -7,6 +7,7 @@ import { useHaptics } from "@/hooks/useHaptics";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useDragSelect } from "@/hooks/useDragSelect";
 import { SelectionActionBar } from "@/components/SelectionActionBar";
+import { NavigationDock } from "@/components/NavigationDock";
 
 const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
 
@@ -47,15 +48,11 @@ export const BottomNavigation = () => {
   return (
     <>
       <SelectionActionBar count={selected.size} onCancel={exitSelection} />
-      <nav
+      <NavigationDock
         ref={containerRef as React.RefObject<HTMLElement>}
         aria-label="Main navigation"
-        className="navigation-glass-position fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
         {...handlers}
       >
-        <div className="px-4">
-          <div className="max-w-md mx-auto">
-            <div className="navigation-glass flex items-center justify-around h-[60px] px-5">
               {navItems.map((item) => {
                 const itemSelected = isSelected(item.path);
                 return (
@@ -126,10 +123,7 @@ export const BottomNavigation = () => {
                   </NavLink>
                 );
               })}
-            </div>
-          </div>
-        </div>
-      </nav>
+      </NavigationDock>
     </>
   );
 };
