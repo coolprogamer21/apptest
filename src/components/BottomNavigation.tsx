@@ -49,13 +49,13 @@ export const BottomNavigation = () => {
       <SelectionActionBar count={selected.size} onCancel={exitSelection} />
       <nav
         ref={containerRef as React.RefObject<HTMLElement>}
-        className="fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
-        style={{ paddingBottom: 'calc(var(--safe-area-bottom) + 0.5rem)' }}
+        aria-label="Main navigation"
+        className="navigation-glass-position fixed bottom-0 left-0 right-0 z-50 animate-slide-in-bottom"
         {...handlers}
       >
         <div className="px-4">
           <div className="max-w-md mx-auto">
-            <div className="flex items-center justify-around h-[60px] bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/75 border border-border/40 rounded-2xl shadow-lg shadow-black/[0.08] dark:shadow-black/[0.25]">
+            <div className="navigation-glass flex items-center justify-around h-[60px] px-2.5">
               {navItems.map((item) => {
                 const itemSelected = isSelected(item.path);
                 return (
@@ -64,7 +64,7 @@ export const BottomNavigation = () => {
                     to={item.path}
                     data-select-id={item.path}
                     className={cn(
-                      "relative flex flex-col items-center justify-center flex-1 h-full text-muted-foreground/70 transition-all duration-200 select-none touch-none",
+                      "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       !selectionMode && "active:scale-90"
                     )}
                     activeClassName="text-primary"
@@ -109,7 +109,7 @@ export const BottomNavigation = () => {
                         <span
                           className={cn(
                             "text-[10px] font-medium transition-all duration-200 leading-tight",
-                            isActive ? "text-primary" : "text-muted-foreground/60"
+                            isActive ? "text-primary" : "text-foreground/80"
                           )}
                         >
                           {item.label}

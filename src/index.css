@@ -46,6 +46,11 @@ All colors MUST be HSL.
 
     --radius: 0.5rem;
 
+    --navigation-glass: 0 0% 100%;
+    --navigation-glass-opacity: 0.02;
+    --navigation-glass-border: 0 0% 100%;
+    --navigation-glass-shadow: inset 0 2px 4px 0 hsl(0 0% 100% / 0.4), inset 0 -2px 4px 0 hsl(0 0% 0% / 0.2);
+
     --sidebar-background: 0 0% 97%;
     --sidebar-foreground: 0 0% 9%;
     --sidebar-primary: 0 0% 9%;
@@ -151,6 +156,19 @@ All colors MUST be HSL.
 }
 
 @layer components {
+  .navigation-glass {
+    background: hsl(var(--navigation-glass) / var(--navigation-glass-opacity));
+    border: 0.5px solid hsl(var(--navigation-glass-border) / 0.4);
+    border-radius: 10px;
+    box-shadow: var(--navigation-glass-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .navigation-glass-position {
+    padding-bottom: calc(var(--safe-area-bottom) + 0.5rem);
+  }
+
   /* Enhanced input focus styles */
   input:focus, textarea:focus, select:focus {
     @apply ring-2 ring-primary/20 border-primary/50;
