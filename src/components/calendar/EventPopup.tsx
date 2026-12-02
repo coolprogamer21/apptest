@@ -57,11 +57,11 @@ export function EventPopup({ date, events, open, onOpenChange }: EventPopupProps
               <button
                 key={event.id}
                 onClick={() => handleEventClick(event.id)}
-                className="group w-full text-left p-4 rounded-xl border border-border/50 bg-card hover:border-primary/30 hover:bg-accent/30 hover:shadow-lg transition-all duration-300 ease-out space-y-2.5 active:scale-[0.98] animate-fade-in-up"
-                style={{ animationDelay: `${index * 50}ms` }}
+                className="group w-full text-left p-4 rounded-xl border border-border/50 bg-card hover:border-primary/30 hover:bg-accent/30 hover:shadow-lg transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out space-y-2.5 active:scale-[0.98] motion-reduce:active:scale-100 motion-reduce:transition-none animate-fade-in-up motion-reduce:animate-none tap-highlight-none"
+                style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold text-base leading-tight group-hover:text-primary transition-colors duration-300">{event.title}</h3>
+                  <h3 className="font-semibold text-base leading-tight group-hover:text-primary transition-colors duration-150">{event.title}</h3>
                   <Badge variant="secondary" className="shrink-0 text-xs font-medium">
                     {event.category}
                   </Badge>
@@ -93,7 +93,7 @@ export function EventPopup({ date, events, open, onOpenChange }: EventPopupProps
         <div className="p-4 pt-3 border-t bg-muted/20">
           <Button 
             variant="outline" 
-            className="w-full h-11 font-medium hover:bg-muted transition-all duration-300" 
+            className="w-full h-11 font-medium hover:bg-muted transition-colors duration-150" 
             onClick={handleClose}
           >
             Close
