@@ -60,7 +60,7 @@ export const BottomNavigation = () => {
               to={item.path}
               data-select-id={item.path}
               className={cn(
-                "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-3xl focus:outline-none [-webkit-tap-highlight-color:transparent]",
                 !selectionMode && "active:scale-90"
               )}
               activeClassName="text-primary"
