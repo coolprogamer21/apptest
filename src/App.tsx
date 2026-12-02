@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NavigationDirectionProvider } from "@/contexts/NavigationDirection";
@@ -34,6 +34,7 @@ import { AdminRoute } from "./components/AdminRoute";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { useAndroidBackButton } from "@/hooks/useAndroidBackButton";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { DURATION, EASE } from "@/lib/motion";
 
 const BackButtonHandler = () => {
   useAndroidBackButton();
@@ -44,6 +45,7 @@ const queryClient = new QueryClient();
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <ErrorBoundary resetKey={location.pathname}>
@@ -53,9 +55,23 @@ const AnimatedRoutes = () => {
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, transition: { duration: 0.16, ease: "easeOut" } }}
-        exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
+        initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 8 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: shouldReduceMotion ? 0 : DURATION.base,
+            ease: EASE.out,
+          },
+        }}
+        exit={{
+          opacity: 0,
+          y: shouldReduceMotion ? 0 : -4,
+          transition: {
+            duration: shouldReduceMotion ? 0 : DURATION.fast,
+            ease: EASE.in,
+          },
+        }}
         className="absolute inset-0 w-full overflow-y-auto bg-background"
       >
         <ErrorBoundary key={location.pathname}>
