@@ -1,63 +1,52 @@
-import { Calendar, MapPin, Clock } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { useNavigate } from "react-router-dom";
-import { getEventRoute } from "@/lib/routes";
-import { Event } from "@/hooks/useEvents";
-import { formatTime12Hour } from "@/lib/formatTime";
-import { useHaptics } from "@/hooks/useHaptics";
-import { parseLocalDate } from "@/lib/date";
+import * as React from "react";
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { ChevronDown } from "lucide-react";
 
-interface EventCardProps {
-  event: Event;
-}
+import { cn } from "@/lib/utils";
 
-export const EventCard = ({ event }: EventCardProps) => {
-  const { id, title, date, time, location, category, description } = event;
-  const navigate = useNavigate();
-  const { impactFeedback } = useHaptics();
+const Accordion = AccordionPrimitive.Root;
 
-  const handleClick = () => {
-    impactFeedback("light");
-    navigate(getEventRoute(id));
-  };
+const AccordionItem = React.forwardRef<
+  React.ElementRef<typeof AccordionPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
+>(({ className, ...props }, ref) => (
+  <AccordionPrimitive.Item ref={ref} className={cn("border-b", className)} {...props} />
+));
+AccordionItem.displayName = "AccordionItem";
 
-  return (
-    <button
-      className="group w-full text-left rounded-2xl overflow-hidden border border-border/50 bg-card hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 ease-out hover:-translate-y-1 active:translate-y-0 active:scale-[0.98]"
-      onClick={handleClick}
+const AccordionTrigger = React.forwardRef<
+  React.ElementRef<typeof AccordionPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
+>(({ className, children, ...props }, ref) => (
+  <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Trigger
+      ref={ref}
+      className={cn(
+        "flex flex-1 items-center justify-between py-4 font-medium transition-colors duration-150 hover:underline [&[data-state=open]>svg]:rotate-180",
+        className,
+      )}
+      {...props}
     >
-      <div className="p-4 sm:p-5 space-y-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base sm:text-lg font-semibold line-clamp-2 group-hover:text-primary transition-colors duration-300">
-            {title}
-          </h3>
-          <Badge variant="secondary" className="shrink-0 text-[10px] sm:text-xs font-medium rounded-full px-2.5">
-            {category}
-          </Badge>
-        </div>
+      {children}
+      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+    </AccordionPrimitive.Trigger>
+  </AccordionPrimitive.Header>
+));
+AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="h-3.5 w-3.5 text-primary/60" />
-            {format(parseLocalDate(date), "EEE, MMM d")}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-primary/60" />
-            {formatTime12Hour(time)}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-primary/60" />
-            <span className="truncate max-w-[140px]">{location}</span>
-          </span>
-        </div>
+const AccordionContent = React.forwardRef<
+  React.ElementRef<typeof AccordionPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
+>(({ className, children, ...props }, ref) => (
+  <AccordionPrimitive.Content
+    ref={ref}
+    className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    {...props}
+  >
+    <div className={cn("pb-4 pt-0", className)}>{children}</div>
+  </AccordionPrimitive.Content>
+));
 
-        {description && (
-          <p className="text-xs sm:text-sm text-muted-foreground/80 line-clamp-2">
-            {description}
-          </p>
-        )}
-      </div>
-    </button>
-  );
-};
+AccordionContent.displayName = AccordionPrimitive.Content.displayName;
+
+export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
