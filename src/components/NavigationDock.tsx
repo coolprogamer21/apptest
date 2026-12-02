@@ -1,21 +1,35 @@
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
-// Keep glass outside animated route layers: their opacity creates a backdrop
-// root that prevents the dock from sampling the page underneath it.
+// Exact values from the Figma "dock" export.
+const DOCK_STYLE: CSSProperties = {
+  display: "flex",
+  width: "195px",
+  height: "45px",
+  padding: "14px 20px",
+  justifyContent: "center",
+  alignItems: "center",
+  gap: "10px",
+  borderRadius: "23px",
+  border: "0.5px solid rgba(255, 255, 255, 0.05)",
+  background: "rgba(255, 255, 255, 0.02)",
+  boxShadow: "0 -2px 4px 0 rgba(0, 0, 0, 0.20) inset, 0 2px 4px 0 rgba(255, 255, 255, 0.40) inset",
+  backdropFilter: "blur(5px)",
+  WebkitBackdropFilter: "blur(5px)",
+};
+
+// Portaled outside animated route layers so backdrop blur samples the page.
 export const NavigationDock = forwardRef<HTMLElement, ComponentPropsWithoutRef<"nav">>(
   ({ children, className, ...props }, ref) =>
     createPortal(
       <nav
         ref={ref}
-        className={cn("navigation-glass-position fixed bottom-0 left-0 right-0 z-50", className)}
+        className={cn("navigation-glass-position fixed bottom-0 left-0 right-0 z-50 flex justify-center", className)}
         {...props}
       >
-        <div className="px-4">
-          <div className="navigation-glass mx-auto flex h-[60px] max-w-md items-center justify-around px-5">
-            {children}
-          </div>
+        <div layer-name="dock" style={DOCK_STYLE}>
+          {children}
         </div>
       </nav>,
       document.body

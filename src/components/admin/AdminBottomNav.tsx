@@ -31,33 +31,26 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
                   type="button"
                   variant="ghost"
                   aria-pressed={isActive}
+                  aria-label={item.label}
                   onClick={() => {
                     impactFeedback("light");
                     onChange(item.value);
                   }}
                   className={cn(
-                    "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-all duration-200 active:scale-90 [&_svg]:size-[22px]",
+                    "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-all duration-200 active:scale-90 [&_svg]:size-[17px]",
                     isActive ? "text-primary" : "text-foreground/80"
                   )}
                 >
                   <div className="relative flex flex-col items-center gap-0.5">
                     <item.icon
-                      className={cn("h-[22px] w-[22px] transition-all duration-200", isActive && "scale-105")}
+                      className={cn("h-[17px] w-[17px] transition-all duration-200", isActive && "scale-105")}
                       strokeWidth={isActive ? 2.5 : 1.8}
                     />
-                    <span
-                      className={cn(
-                        "text-[10px] font-medium leading-tight",
-                        isActive ? "text-primary" : "text-foreground/80"
-                      )}
-                    >
-                      {item.label}
-                    </span>
                     {isActive && (
                       <motion.div
                         layoutId="admin-tab-indicator"
                         transition={SPRING}
-                        className="absolute -bottom-2 w-1 h-1 rounded-full bg-primary"
+                        className="absolute -bottom-[9px] w-1 h-1 rounded-full bg-primary"
                       />
                     )}
                   </div>
