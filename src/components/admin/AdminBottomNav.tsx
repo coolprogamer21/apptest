@@ -32,18 +32,19 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
             variant="ghost"
             aria-pressed={isActive}
             aria-label={item.label}
-            onClick={() => {
+            onClick={(e) => {
+              e.currentTarget.blur();
               impactFeedback("light");
               onChange(item.value);
             }}
             className={cn(
-              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-all duration-200 active:scale-90 [&_svg]:size-[22px]",
+              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-transform duration-200 active:scale-90 [&_svg]:size-[22px] hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 [-webkit-tap-highlight-color:transparent]",
               isActive ? "text-primary" : "text-foreground/80"
             )}
           >
             <div className="relative flex flex-col items-center justify-center gap-1">
               <item.icon
-                className={cn("h-[22px] w-[22px] transition-all duration-200", isActive && "scale-105")}
+                className="h-[22px] w-[22px] transition-colors duration-200"
                 strokeWidth={isActive ? 2.5 : 1.8}
               />
               <span className="text-[11px] font-medium leading-none tracking-tight whitespace-nowrap">
