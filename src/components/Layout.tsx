@@ -15,7 +15,6 @@ const NAV_ORDER = [
   ROUTES.PROFILE,
 ];
 
-
 interface LayoutProps {
   children: ReactNode;
   title?: string;
@@ -83,7 +82,7 @@ export const Layout = ({
       </div>
 
       <main
-        className={showBottomNav ? "pb-24" : "pb-6"}
+        className={showBottomNav ? "pb-28" : "pb-6"}
         {...handlers}
       >
         {children}
