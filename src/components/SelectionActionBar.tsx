@@ -1,8 +1,7 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
-
-const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
+import { EASE, SPRING } from "@/lib/motion";
 
 interface SelectionActionBarProps {
   count: number;
@@ -10,14 +9,20 @@ interface SelectionActionBarProps {
 }
 
 export const SelectionActionBar = ({ count, onCancel }: SelectionActionBarProps) => {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <AnimatePresence>
       {count > 0 && (
         <motion.div
-          initial={{ y: 80, opacity: 0, scale: 0.96 }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { y: 80, opacity: 0, scale: 0.96 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 80, opacity: 0, scale: 0.96 }}
-          transition={SPRING}
+          exit={
+            shouldReduceMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : { y: 40, opacity: 0, transition: { duration: 0.12, ease: EASE.in } }
+          }
+          transition={shouldReduceMotion ? { duration: 0 } : SPRING}
           className="fixed left-0 right-0 z-50 px-4"
           style={{ bottom: "calc(var(--safe-area-bottom) + 4.75rem)" }}
         >
