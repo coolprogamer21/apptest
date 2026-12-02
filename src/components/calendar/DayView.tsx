@@ -33,7 +33,7 @@ export const DayView = ({ currentDate, events }: DayViewProps) => {
       {dayEvents.length > 0 ? (
         <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
           {dayEvents.map((event, i) => (
-            <div key={event.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 80}ms` }}>
+            <div key={event.id} className="animate-fade-in-up motion-reduce:animate-none" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
               <EventCard event={event} />
             </div>
           ))}
