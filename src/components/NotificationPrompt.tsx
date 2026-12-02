@@ -54,7 +54,8 @@ export const NotificationPrompt = () => {
               variant="ghost"
               size="icon"
               onClick={handleDismiss}
-              className="h-6 w-6"
+              aria-label="Dismiss notification prompt"
+              className="-mr-2 -mt-1 h-10 w-10 shrink-0"
             >
               <X className="h-4 w-4" />
             </Button>
