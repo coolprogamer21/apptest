@@ -1,11 +1,10 @@
 import { Users, CalendarDays, Megaphone } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useHaptics } from "@/hooks/useHaptics";
 import { Button } from "@/components/ui/button";
 import { NavigationDock } from "@/components/NavigationDock";
-
-const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
+import { SPRING } from "@/lib/motion";
 
 const ITEMS = [
   { value: "users", label: "Users", icon: Users },
@@ -19,6 +18,7 @@ interface AdminBottomNavProps {
 }
 
 export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
+  const shouldReduceMotion = useReducedMotion();
   const { impactFeedback } = useHaptics();
 
   return (
@@ -37,13 +37,16 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
               onChange(item.value);
             }}
             className={cn(
-              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 active:scale-90 [&_svg]:size-[22px]",
+              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 tap-highlight-none transition-transform duration-150 ease-out active:scale-[0.92] motion-reduce:active:scale-100 motion-reduce:transition-none [&_svg]:size-[22px]",
               isActive ? "text-primary" : "text-foreground/80"
             )}
           >
             <div className="relative flex flex-col items-center justify-center gap-1">
               <item.icon
-                className={cn("h-[22px] w-[22px]", isActive && "scale-105")}
+                className={cn(
+                  "h-[22px] w-[22px] transition-transform duration-150 ease-out motion-reduce:transition-none",
+                  isActive && "scale-105"
+                )}
                 strokeWidth={isActive ? 2.5 : 1.8}
               />
               <span className="text-[10px] font-medium leading-none tracking-tight whitespace-nowrap">
@@ -52,7 +55,7 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
               {isActive && (
                 <motion.div
                   layoutId="admin-tab-indicator"
-                  transition={SPRING}
+                  transition={shouldReduceMotion ? { duration: 0 } : SPRING}
                   className="absolute -bottom-[7px] h-[3px] w-[3px] rounded-full bg-primary"
                 />
               )}
