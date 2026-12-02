@@ -153,6 +153,26 @@ All colors MUST be HSL.
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Inter', sans-serif;
   }
+
+  /*
+   * iOS Safari gives date/time inputs an intrinsic minimum width from their
+   * native picker UI. Inside narrow grid/flex containers that minimum wins
+   * over width: 100%, so the field overflows the screen. Force them to respect
+   * the layout width; tapping still opens the native iOS picker.
+   */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"] {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    overflow: hidden;
+  }
 }
 
 @layer components {
