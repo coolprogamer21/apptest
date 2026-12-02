@@ -37,8 +37,8 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
                 key={date.toISOString()}
                 onClick={() => onSelectDate(date)}
                 className={cn(
-                  "flex-shrink-0 w-[52px] rounded-2xl py-2.5 flex flex-col items-center transition-all duration-200",
-                  "active:scale-95",
+                  "flex-shrink-0 w-[52px] rounded-2xl py-2.5 flex flex-col items-center transition-[transform,background-color,box-shadow] duration-150 ease-out tap-highlight-none",
+                  "active:scale-95 motion-reduce:active:scale-100 motion-reduce:transition-none",
                   isSelected && "bg-primary text-primary-foreground shadow-md shadow-primary/25",
                   isCurrentDay && !isSelected && "bg-primary/10 ring-1 ring-primary/30",
                   !isSelected && !isCurrentDay && "bg-muted/50"
@@ -83,7 +83,7 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
             {getEventsForDay(selectedDate).length > 0 ? (
               <div className="space-y-2">
                 {getEventsForDay(selectedDate).map((event, i) => (
-                  <Card key={event.id} className="border-l-4 border-l-primary overflow-hidden animate-fade-in-up" style={{ animationDelay: `${i * 60}ms` }}>
+                  <Card key={event.id} className="border-l-4 border-l-primary overflow-hidden animate-fade-in-up motion-reduce:animate-none" style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}>
                     <CardContent className="p-3">
                       <p className="font-semibold text-sm">{event.title}</p>
                       <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
@@ -122,7 +122,7 @@ export const WeekView = ({ currentDate, selectedDate, onSelectDate, events }: We
             <Card
               key={date.toISOString()}
               className={cn(
-                "cursor-pointer transition-all duration-200 hover:shadow-md overflow-hidden",
+                "cursor-pointer transition-[box-shadow,border-color] duration-150 ease-out hover:shadow-md overflow-hidden",
                 isSelected && "ring-2 ring-primary shadow-md",
                 isCurrentDay && !isSelected && "border-primary"
               )}
