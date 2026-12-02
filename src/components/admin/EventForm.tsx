@@ -103,7 +103,7 @@ export function EventForm({
             control={form.control}
             name="date"
             render={({ field }) => (
-              <FormItem className="flex flex-col">
+              <FormItem className="flex flex-col min-w-0">
                 <FormLabel className="text-sm">Date</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
@@ -144,10 +144,10 @@ export function EventForm({
             control={form.control}
             name="time"
             render={({ field }) => (
-              <FormItem>
+              <FormItem className="min-w-0">
                 <FormLabel className="text-sm">Time</FormLabel>
                 <FormControl>
-                  <Input type="time" className="h-11" {...field} />
+                  <Input type="time" className="h-11 w-full min-w-0 max-w-full" {...field} />
                 </FormControl>
                 <FormMessage className="text-xs" />
               </FormItem>
