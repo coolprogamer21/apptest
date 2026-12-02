@@ -2,15 +2,15 @@ import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties } from "r
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
-// Exact values from the Figma "dock" export.
+// Figma "dock" visual values (background, border, shadow, blur) at normal dock size.
 const DOCK_STYLE: CSSProperties = {
   display: "flex",
-  width: "195px",
-  height: "45px",
-  padding: "14px 20px",
+  width: "min(100% - 1.5rem, 26rem)",
+  height: "58px",
+  padding: "8px 16px",
   justifyContent: "center",
   alignItems: "center",
-  gap: "10px",
+  gap: "6px",
   borderRadius: "23px",
   border: "0.5px solid rgba(255, 255, 255, 0.05)",
   background: "rgba(255, 255, 255, 0.02)",

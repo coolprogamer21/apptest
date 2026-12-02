@@ -71,14 +71,14 @@ export const BottomNavigation = () => {
                   >
                     {({ isActive }) => (
                       <motion.div
-                        className="relative flex flex-col items-center gap-0.5"
+                        className="relative flex flex-col items-center justify-center gap-1"
                         animate={{ scale: itemSelected ? 0.96 : 1 }}
                         transition={SPRING}
                       >
                         <div className="relative inline-flex">
                           <item.icon
                             className={cn(
-                              "h-[17px] w-[17px] transition-all duration-200",
+                              "h-[18px] w-[18px] transition-all duration-200",
                               isActive && "scale-105"
                             )}
                             strokeWidth={isActive ? 2.5 : 1.8}
@@ -104,11 +104,14 @@ export const BottomNavigation = () => {
                             )}
                           </AnimatePresence>
                         </div>
+                        <span className="text-[10px] font-medium leading-none tracking-tight whitespace-nowrap">
+                          {item.label}
+                        </span>
                         {isActive && (
                           <motion.div
                             layoutId="tab-indicator"
                             transition={SPRING}
-                            className="absolute -bottom-[9px] w-1 h-1 rounded-full bg-primary"
+                            className="absolute -bottom-[7px] h-[3px] w-[3px] rounded-full bg-primary"
                           />
                         )}
                       </motion.div>
