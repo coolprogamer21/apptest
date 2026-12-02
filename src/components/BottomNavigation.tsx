@@ -1,5 +1,5 @@
 import { Home, Calendar, Bell, User, Radio, Check, Megaphone } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { NavLink } from "@/components/NavLink";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -8,10 +8,11 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { useDragSelect } from "@/hooks/useDragSelect";
 import { SelectionActionBar } from "@/components/SelectionActionBar";
 import { NavigationDock } from "@/components/NavigationDock";
-
-const SPRING = { type: "spring" as const, stiffness: 300, damping: 30 };
+import { SPRING } from "@/lib/motion";
 
 export const BottomNavigation = () => {
+  const shouldReduceMotion = useReducedMotion();
+  const itemTransition = shouldReduceMotion ? { duration: 0 } : SPRING;
   const { impactFeedback } = useHaptics();
   const { unreadCount } = useNotifications();
 
@@ -60,8 +61,8 @@ export const BottomNavigation = () => {
               to={item.path}
               data-select-id={item.path}
               className={cn(
-                "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                !selectionMode && "active:scale-90"
+                "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring tap-highlight-none transition-transform duration-150 ease-out",
+                !selectionMode && "active:scale-[0.92] motion-reduce:active:scale-100 motion-reduce:transition-none"
               )}
               activeClassName="text-primary"
               onClick={handleNavClick}
@@ -71,13 +72,13 @@ export const BottomNavigation = () => {
               {({ isActive }) => (
                 <motion.div
                   className="relative flex flex-col items-center justify-center gap-1"
-                  animate={{ scale: itemSelected ? 0.96 : 1 }}
-                  transition={SPRING}
+                  animate={{ scale: itemSelected && !shouldReduceMotion ? 0.96 : 1 }}
+                  transition={itemTransition}
                 >
                   <div className="relative inline-flex">
                     <item.icon
                       className={cn(
-                        "h-[22px] w-[22px]",
+                        "h-[22px] w-[22px] transition-transform duration-150 ease-out motion-reduce:transition-none",
                         isActive && "scale-105"
                       )}
                       strokeWidth={isActive ? 2.5 : 1.8}
@@ -92,10 +93,10 @@ export const BottomNavigation = () => {
                     <AnimatePresence>
                       {itemSelected && (
                         <motion.span
-                          initial={{ scale: 0, opacity: 0 }}
+                          initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
-                          exit={{ scale: 0, opacity: 0 }}
-                          transition={SPRING}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+                          transition={itemTransition}
                           className="absolute -top-1.5 -right-2.5 h-[15px] w-[15px] flex items-center justify-center rounded-full bg-primary text-primary-foreground"
                         >
                           <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
@@ -109,7 +110,7 @@ export const BottomNavigation = () => {
                   {isActive && (
                     <motion.div
                       layoutId="tab-indicator"
-                      transition={SPRING}
+                      transition={itemTransition}
                       className="absolute -bottom-[7px] h-[3px] w-[3px] rounded-full bg-primary"
                     />
                   )}
