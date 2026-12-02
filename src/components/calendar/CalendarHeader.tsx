@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { useHaptics } from "@/hooks/useHaptics";
 import { cn } from "@/lib/utils";
+import { SPRING_SOFT } from "@/lib/motion";
 
 export type CalendarView = "month" | "week" | "day";
 
@@ -26,6 +28,7 @@ export const CalendarHeader = ({
   onRefresh
 }: CalendarHeaderProps) => {
   const { impactFeedback, selectionFeedback } = useHaptics();
+  const shouldReduceMotion = useReducedMotion();
 
   const getDateDisplay = () => {
     switch (view) {
@@ -109,14 +112,25 @@ export const CalendarHeader = ({
             <button
               key={v.value}
               onClick={() => handleViewChange(v.value)}
-              className={cn(
-                "px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200",
-                view === v.value
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
+              className="relative px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tap-highlight-none transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
             >
-              {v.label}
+              {view === v.value && (
+                <motion.span
+                  layoutId="calendar-view-pill"
+                  className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                  transition={shouldReduceMotion ? { duration: 0 } : SPRING_SOFT}
+                />
+              )}
+              <span
+                className={cn(
+                  "relative z-10 transition-colors duration-150",
+                  view === v.value
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {v.label}
+              </span>
             </button>
           ))}
         </div>
