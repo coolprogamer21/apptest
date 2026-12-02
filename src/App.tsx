@@ -47,7 +47,10 @@ const AnimatedRoutes = () => {
 
   return (
     <ErrorBoundary resetKey={location.pathname}>
-    <AnimatePresence initial={false}>
+    {/* mode="wait" keeps the exiting route mounted alone. The navigation dock is
+        portaled to document.body, so overlapping routes would stack two docks and
+        the glass backdrop-filter would blur the icons underneath into a glow. */}
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0 }}
