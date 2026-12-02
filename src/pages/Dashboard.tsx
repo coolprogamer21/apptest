@@ -43,8 +43,8 @@ export default function Dashboard() {
                 <Button
                   key={action.label}
                   variant="ghost"
-                  className="h-[88px] sm:h-24 flex-col gap-2.5 rounded-2xl bg-card border border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/5 active:scale-95 transition-all duration-300 animate-fade-in-up"
-                  style={{ animationDelay: `${(index + 1) * 80}ms` }}
+                  className="h-[88px] sm:h-24 flex-col gap-2.5 rounded-2xl bg-card border border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/5 transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out animate-fade-in-up motion-reduce:animate-none"
+                  style={{ animationDelay: `${index * 45}ms` }}
                   onClick={() => navigate(action.path)}
                 >
                   <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -56,7 +56,7 @@ export default function Dashboard() {
             </div>
 
             {/* Upcoming Events */}
-            <div className="animate-fade-in-up" style={{ animationDelay: "400ms" }}>
+            <div className="animate-fade-in-up motion-reduce:animate-none" style={{ animationDelay: "150ms" }}>
               <UpcomingEvents />
             </div>
           </div>
