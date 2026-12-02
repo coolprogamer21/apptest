@@ -55,11 +55,16 @@ export const RSVPButtons = ({ eventId, className }: RSVPButtonsProps) => {
             disabled={loading}
             onClick={() => handleRSVP(status)}
             className={cn(
-              "flex-1 gap-1.5 transition-all",
+              "flex-1 gap-1.5",
               userRSVP?.status === status && activeClass
             )}
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon
+              className={cn(
+                "h-3.5 w-3.5",
+                userRSVP?.status === status && "animate-pop motion-reduce:animate-none"
+              )}
+            />
             <span className="text-xs">{label}</span>
           </Button>
         ))}
