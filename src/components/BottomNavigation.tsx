@@ -36,7 +36,6 @@ export const BottomNavigation = () => {
     { icon: User, label: "Profile", path: ROUTES.PROFILE },
   ];
 
-
   const handleNavClick = (e: React.MouseEvent) => {
     if (selectionMode) {
       e.preventDefault();
@@ -53,72 +52,72 @@ export const BottomNavigation = () => {
         aria-label="Main navigation"
         {...handlers}
       >
-              {navItems.map((item) => {
-                const itemSelected = isSelected(item.path);
-                return (
-                  <NavLink
-                    key={item.path}
-                    to={item.path}
-                    data-select-id={item.path}
-                    className={cn(
-                      "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      !selectionMode && "active:scale-90"
+        {navItems.map((item) => {
+          const itemSelected = isSelected(item.path);
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              data-select-id={item.path}
+              className={cn(
+                "relative flex items-center justify-center flex-1 min-w-0 h-full text-foreground/80 transition-all duration-200 select-none touch-none rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                !selectionMode && "active:scale-90"
+              )}
+              activeClassName="text-primary"
+              onClick={handleNavClick}
+              onContextMenu={(e) => e.preventDefault()}
+              aria-label={item.label}
+            >
+              {({ isActive }) => (
+                <motion.div
+                  className="relative flex flex-col items-center justify-center gap-1"
+                  animate={{ scale: itemSelected ? 0.96 : 1 }}
+                  transition={SPRING}
+                >
+                  <div className="relative inline-flex">
+                    <item.icon
+                      className={cn(
+                        "h-[22px] w-[22px] transition-all duration-200",
+                        isActive && "scale-105"
+                      )}
+                      strokeWidth={isActive ? 2.5 : 1.8}
+                    />
+                    {/* Notification badge */}
+                    {"badge" in item && typeof item.badge === "number" && item.badge > 0 && !itemSelected && (
+                      <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] flex items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground leading-none px-0.5">
+                        {item.badge > 9 ? "9+" : item.badge}
+                      </span>
                     )}
-                    activeClassName="text-primary"
-                    onClick={handleNavClick}
-                    onContextMenu={(e) => e.preventDefault()}
-                    aria-label={item.label}
-                  >
-                    {({ isActive }) => (
-                      <motion.div
-                        className="relative flex flex-col items-center justify-center gap-1"
-                        animate={{ scale: itemSelected ? 0.96 : 1 }}
-                        transition={SPRING}
-                      >
-                        <div className="relative inline-flex">
-                          <item.icon
-                            className={cn(
-                              "h-[18px] w-[18px] transition-all duration-200",
-                              isActive && "scale-105"
-                            )}
-                            strokeWidth={isActive ? 2.5 : 1.8}
-                          />
-                          {/* Notification badge */}
-                          {'badge' in item && typeof item.badge === 'number' && item.badge > 0 && !itemSelected && (
-                            <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] flex items-center justify-center rounded-full bg-destructive text-[8px] font-bold text-destructive-foreground leading-none px-0.5">
-                              {item.badge > 9 ? "9+" : item.badge}
-                            </span>
-                          )}
-                          {/* Selection checkmark */}
-                          <AnimatePresence>
-                            {itemSelected && (
-                              <motion.span
-                                initial={{ scale: 0, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                exit={{ scale: 0, opacity: 0 }}
-                                transition={SPRING}
-                                className="absolute -top-1.5 -right-2.5 h-[15px] w-[15px] flex items-center justify-center rounded-full bg-primary text-primary-foreground"
-                              >
-                                <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
-                              </motion.span>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                        <span className="text-[10px] font-medium leading-none tracking-tight whitespace-nowrap">
-                          {item.label}
-                        </span>
-                        {isActive && (
-                          <motion.div
-                            layoutId="tab-indicator"
-                            transition={SPRING}
-                            className="absolute -bottom-[7px] h-[3px] w-[3px] rounded-full bg-primary"
-                          />
-                        )}
-                      </motion.div>
-                    )}
-                  </NavLink>
-                );
-              })}
+                    {/* Selection checkmark */}
+                    <AnimatePresence>
+                      {itemSelected && (
+                        <motion.span
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0, opacity: 0 }}
+                          transition={SPRING}
+                          className="absolute -top-1.5 -right-2.5 h-[16px] w-[16px] flex items-center justify-center rounded-full bg-primary text-primary-foreground"
+                        >
+                          <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  <span className="text-[11px] font-medium leading-none tracking-tight whitespace-nowrap">
+                    {item.label}
+                  </span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="tab-indicator"
+                      transition={SPRING}
+                      className="absolute -bottom-[7px] h-[3.5px] w-[3.5px] rounded-full bg-primary"
+                    />
+                  )}
+                </motion.div>
+              )}
+            </NavLink>
+          );
+        })}
       </NavigationDock>
     </>
   );
