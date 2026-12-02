@@ -7,13 +7,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
 
   return (
+    // Offsets keep toasts above the floating navigation dock.
     <Sonner
       theme={theme as ToasterProps["theme"]}
+      position="bottom-right"
+      offset={{ bottom: "calc(92px + var(--safe-area-bottom))", right: 16 }}
+      mobileOffset={{ bottom: "calc(92px + var(--safe-area-bottom))", left: 16, right: 16 }}
+      duration={3200}
       className="toaster group"
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
+            "group toast group-[.toaster]:rounded-2xl group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
           description: "group-[.toast]:text-muted-foreground",
           actionButton: "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
