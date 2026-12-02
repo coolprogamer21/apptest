@@ -38,9 +38,13 @@ export function usePullToRefresh({
       const diff = currentY - startY.current;
       
       if (diff > 0) {
-        // Apply resistance to pull
-        const resistance = 0.5;
-        setPullDistance(Math.min(diff * resistance, threshold * 1.5));
+        // Follow the finger at half speed, then stretch with growing
+        // resistance past the trigger point instead of stopping dead.
+        const raw = diff * 0.5;
+        const softLimit = threshold * 1.5;
+        setPullDistance(
+          raw <= softLimit ? raw : softLimit + (raw - softLimit) * 0.4
+        );
       }
     },
     [disabled, isRefreshing, threshold]
