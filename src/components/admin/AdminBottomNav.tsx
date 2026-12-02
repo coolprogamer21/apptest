@@ -32,29 +32,28 @@ export const AdminBottomNav = ({ value, onChange }: AdminBottomNavProps) => {
             variant="ghost"
             aria-pressed={isActive}
             aria-label={item.label}
-            onClick={(e) => {
-              e.currentTarget.blur();
+            onClick={() => {
               impactFeedback("light");
               onChange(item.value);
             }}
             className={cn(
-              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 transition-transform duration-200 active:scale-90 [&_svg]:size-[22px] hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 [-webkit-tap-highlight-color:transparent]",
+              "relative flex flex-col items-center justify-center flex-1 min-w-0 h-full rounded-3xl p-0 active:scale-90 [&_svg]:size-[22px]",
               isActive ? "text-primary" : "text-foreground/80"
             )}
           >
             <div className="relative flex flex-col items-center justify-center gap-1">
               <item.icon
-                className="h-[22px] w-[22px] transition-colors duration-200"
+                className={cn("h-[22px] w-[22px]", isActive && "scale-105")}
                 strokeWidth={isActive ? 2.5 : 1.8}
               />
-              <span className="text-[11px] font-medium leading-none tracking-tight whitespace-nowrap">
+              <span className="text-[10px] font-medium leading-none tracking-tight whitespace-nowrap">
                 {item.label}
               </span>
               {isActive && (
                 <motion.div
                   layoutId="admin-tab-indicator"
                   transition={SPRING}
-                  className="absolute -bottom-[7px] h-[3.5px] w-[3.5px] rounded-full bg-primary"
+                  className="absolute -bottom-[7px] h-[3px] w-[3px] rounded-full bg-primary"
                 />
               )}
             </div>
