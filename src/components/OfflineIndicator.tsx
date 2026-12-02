@@ -8,8 +8,11 @@ export const OfflineIndicator = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-20 left-0 right-0 z-50 px-4">
-      <Alert variant="destructive" className="max-w-md mx-auto">
+    <div
+      className="fixed left-0 right-0 z-40 px-4 animate-fade-in-up motion-reduce:animate-none"
+      style={{ bottom: "calc(var(--safe-area-bottom) + 5.25rem)" }}
+    >
+      <Alert variant="destructive" className="max-w-md mx-auto shadow-lg">
         <WifiOff className="h-4 w-4" />
         <AlertDescription>
           You're offline. Changes will sync when you're back online.
