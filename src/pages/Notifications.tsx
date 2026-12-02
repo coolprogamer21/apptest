@@ -146,13 +146,13 @@ export default function Notifications() {
                   <div
                     key={notification.id}
                     className={cn(
-                      "group relative rounded-xl border border-border/50 p-3.5 transition-all duration-200 cursor-pointer animate-fade-in-up",
-                      "hover:shadow-md hover:border-border active:scale-[0.99]",
+                      "group relative rounded-xl border border-border/50 p-3.5 transition-[transform,box-shadow,border-color] duration-150 ease-out cursor-pointer animate-fade-in-up motion-reduce:animate-none tap-highlight-none",
+                      "hover:shadow-md hover:border-border active:scale-[0.99] motion-reduce:active:scale-100",
                       !notification.read
                         ? "bg-primary/[0.03] border-primary/20"
                         : "bg-card"
                     )}
-                    style={{ animationDelay: `${index * 40}ms` }}
+                    style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
                     onClick={() => handleNotificationClick(notification)}
                   >
                     <div className="flex items-start gap-3">
@@ -183,7 +183,7 @@ export default function Notifications() {
                               addSuffix: true,
                             })}
                           </p>
-                          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-0.5 opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
                             {!notification.read && (
                               <Button
                                 variant="ghost"
@@ -192,7 +192,7 @@ export default function Notifications() {
                                   e.stopPropagation();
                                   markAsRead(notification.id);
                                 }}
-                                className="h-7 px-2 text-[11px] rounded-full"
+                                className="h-9 px-2.5 text-[11px] rounded-full"
                               >
                                 <Check className="h-3 w-3 mr-1" />
                                 Read
@@ -205,7 +205,7 @@ export default function Notifications() {
                                 e.stopPropagation();
                                 handleDelete(notification.id);
                               }}
-                              className="h-7 px-2 text-destructive hover:text-destructive rounded-full"
+                              className="h-9 px-2.5 text-destructive hover:text-destructive rounded-full"
                             >
                               <Trash2 className="h-3 w-3" />
                             </Button>
