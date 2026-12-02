@@ -129,8 +129,8 @@ export default function AdminEvents() {
               {filteredEvents.map((event, i) => (
                 <div
                   key={event.id}
-                  className="flex items-center gap-3 p-3.5 rounded-xl border border-border/50 bg-card hover:border-border hover:shadow-sm transition-all duration-200 animate-fade-in-up"
-                  style={{ animationDelay: `${i * 30}ms` }}
+                  className="flex items-center gap-3 p-3.5 rounded-xl border border-border/50 bg-card hover:border-border hover:shadow-sm transition-[box-shadow,border-color] duration-150 ease-out animate-fade-in-up"
+                  style={{ animationDelay: `${Math.min(i, 7) * 30}ms` }}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
