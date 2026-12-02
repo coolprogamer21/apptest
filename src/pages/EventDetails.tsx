@@ -123,7 +123,7 @@ export default function EventDetails() {
                   <div
                     key={item.label}
                     className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 animate-fade-in-up"
-                    style={{ animationDelay: `${i * 60}ms` }}
+                    style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}
                   >
                     <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       <item.icon className="h-4 w-4 text-primary" />
