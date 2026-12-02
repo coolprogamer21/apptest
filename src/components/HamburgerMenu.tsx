@@ -52,7 +52,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
     <NavLink
       key={item.to}
       to={item.to}
-      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-muted-foreground hover:bg-muted/50 transition-all duration-200 active:scale-[0.98]"
+      className="flex min-h-11 items-center gap-3 px-3 py-2.5 rounded-xl text-muted-foreground transition-[background-color,transform,color] duration-150 ease-out tap-highlight-none hover:bg-muted/50 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
       activeClassName="bg-primary/10 text-primary font-semibold"
       onClick={handleNavClick}
     >
@@ -67,7 +67,7 @@ export const HamburgerMenu = ({ isAdmin = false }: HamburgerMenuProps) => {
         <Button
           variant="ghost"
           size="icon"
-          className="h-9 w-9 rounded-xl"
+          className="h-11 w-11 rounded-xl"
           onClick={() => impactFeedback("medium")}
         >
           <Menu className="h-5 w-5" />
