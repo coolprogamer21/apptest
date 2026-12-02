@@ -23,6 +23,8 @@ export function PullToRefresh({
 
   const progress = Math.min(pullDistance / 80, 1);
   const shouldShowIndicator = pullDistance > 10;
+  // While the finger is down, follow it 1:1. Transitions only on release.
+  const isDragging = pullDistance > 0 && !isRefreshing;
 
   return (
     <div
@@ -32,7 +34,7 @@ export function PullToRefresh({
       {/* Pull indicator */}
       <div
         className={cn(
-          "absolute left-1/2 -translate-x-1/2 z-50 flex items-center justify-center transition-all duration-200",
+          "absolute left-1/2 -translate-x-1/2 z-50 flex items-center justify-center transition-opacity duration-150",
           shouldShowIndicator ? "opacity-100" : "opacity-0"
         )}
         style={{
@@ -41,13 +43,14 @@ export function PullToRefresh({
       >
         <div
           className={cn(
-            "bg-card border border-border rounded-full p-2 shadow-lg transition-all",
+            "bg-card border border-border rounded-full p-2 shadow-lg",
             isRefreshing && "animate-pulse"
           )}
         >
           <RefreshCw
             className={cn(
-              "h-5 w-5 text-primary transition-transform duration-200",
+              "h-5 w-5 text-primary",
+              !isDragging && !isRefreshing && "transition-transform duration-200",
               isRefreshing && "animate-spin"
             )}
             style={{
@@ -61,7 +64,7 @@ export function PullToRefresh({
 
       {/* Content with pull transform */}
       <div
-        className="transition-transform duration-200 ease-out"
+        className={cn("ease-out", !isDragging && "transition-transform duration-200")}
         style={{
           transform: `translateY(${pullDistance}px)`,
         }}
