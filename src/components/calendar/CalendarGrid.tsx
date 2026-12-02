@@ -76,8 +76,8 @@ export const CalendarGrid = ({ currentDate, selectedDate, onSelectDate, events }
                 key={date.toISOString()}
                 onClick={() => handleDayClick(date, dayEvents)}
                 className={cn(
-                  "aspect-square sm:aspect-auto sm:min-h-[80px] md:min-h-[100px] flex flex-col items-center sm:items-start p-1 sm:p-2 relative transition-all duration-200 border-b border-r border-border/20",
-                  "hover:bg-primary/5 active:scale-95 sm:active:scale-100",
+                  "aspect-square sm:aspect-auto sm:min-h-[80px] md:min-h-[100px] flex flex-col items-center sm:items-start p-1 sm:p-2 relative transition-[transform,background-color] duration-150 ease-out border-b border-r border-border/20 tap-highlight-none",
+                  "hover:bg-primary/5 active:scale-95 sm:active:scale-100 motion-reduce:active:scale-100 motion-reduce:transition-none",
                   isSelected && "bg-primary/10",
                   !isSameMonth(date, currentDate) && "text-muted-foreground opacity-50",
                   hasEvents && "cursor-pointer"
