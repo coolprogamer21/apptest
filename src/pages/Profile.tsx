@@ -174,7 +174,7 @@ export default function Profile() {
                   key={opt.value}
                   onClick={() => setTheme(opt.value)}
                   className={cn(
-                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all duration-200",
+                    "flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-[transform,background-color,border-color,color] duration-150 ease-out tap-highlight-none active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
                     theme === opt.value
                       ? "border-primary bg-primary/5"
                       : "border-border/50 hover:border-border"
