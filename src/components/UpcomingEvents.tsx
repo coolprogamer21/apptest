@@ -43,7 +43,11 @@ export const UpcomingEvents = () => {
       ) : (
         <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
           {upcomingEvents.map((event, i) => (
-            <div key={event.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 80}ms` }}>
+            <div
+              key={event.id}
+              className="animate-fade-in-up motion-reduce:animate-none"
+              style={{ animationDelay: `${Math.min(i, 7) * 45}ms` }}
+            >
               <EventCard event={event} />
             </div>
           ))}
